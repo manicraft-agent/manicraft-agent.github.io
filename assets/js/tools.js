@@ -52,18 +52,20 @@
   const clip = prog.querySelector("[data-prog-clip]");
   const phasesEl = prog.querySelector("[data-prog-phases]");
 
-  // TODO: replace with the agent's program, verbatim, from the run log (the values are placeholders, except the
-  // support's release at 73% of the goal, which is from the run notes).
+  // The agent's program, in the program fields of the supp. (Tab. "Fields of a motion program"), each tied to its phase.
+  // TODO: the values are placeholders; replace them with the agent's program, verbatim, from the run log.
   const LINES = [
-    { text: "reach(t=0.8)", phase: "reach" },
-    { text: "contact(t=0.5)", phase: "contact" },
-    { text: "support(until=0.73)", phase: "support" },
-    { text: "follow(to=1.0, t=2.4)", phase: "manipulate" },
-    { text: "release(\"open\")", phase: "release" },
+    { text: "approach = 40  # mm", phase: "reaching" },
+    { text: "engage = 0.5  # s", phase: "contact" },
+    { text: "mode = \"grasp_following\"", phase: "manipulation" },
+    { text: "duration = 2.4  # s", phase: "manipulation" },
+    { text: "dwell = 0.5  # s", phase: "manipulation" },
+    { text: "release = \"open\"", phase: "release" },
+    { text: "retreat = 30  # mm", phase: "release" },
   ];
 
-  const TOKEN = /(#.*$)|("[^"]*")|(\b\d+(?:\.\d+)?\b)|(\b[a-z_]+(?=\())|(\b[a-z_]+(?==))|([(),=])/g;
-  const KIND = ["c-com", "c-str", "c-num", "c-fn", "c-arg", "c-p"];
+  const TOKEN = /(#.*$)|("[^"]*")|(\b\d+(?:\.\d+)?\b)|(\b[a-z_]+(?=\())|(\b[a-z_]+(?=\s*=))|([(),=])/g;
+  const KIND = ["c-com", "c-str", "c-num", "c-fn", "c-fn", "c-p"];
   const lineEls = LINES.map(({ text }) => {
     const line = el("span", "prog__line");
     let last = 0, m;
@@ -84,11 +86,12 @@
   const tMove = firstAt(0.02), tSupport = firstAt(0.73), tGoal = firstAt(0.98);
   const tContact = Math.max(0.25, tMove - 0.6);
   const PHASES = [
-    { name: "reach", from: 0, to: tContact },
+    { name: "reaching", from: 0, to: tContact },
     { name: "contact", from: tContact, to: tMove },
-    { name: "manipulate", from: tMove, to: tGoal },
+    { name: "manipulation", from: tMove, to: tGoal },
     { name: "release", from: tGoal, to: end },
   ];
+  // The supporting hand's hold, as observed in this run: it lets go at 73% of the goal (from the run notes).
   const SUPPORT = { from: tContact, to: tSupport };
 
   // The phase bar: one segment per phase, the supporting hand's span above it, and a playhead.
@@ -103,16 +106,15 @@
   const support = el("div", "prog__support");
   support.style.left = `${(SUPPORT.from / end) * 100}%`;
   support.style.width = `${((SUPPORT.to - SUPPORT.from) / end) * 100}%`;
-  support.append(el("span", "prog__support-name", "support"));
+  support.append(el("span", "prog__support-name", "supporting hand"));
   const head = el("div", "prog__head");
   phasesEl.append(support, bar, head);
 
   const show = (t) => {
     const active = new Set(PHASES.filter((p) => t >= p.from && t < p.to).map((p) => p.name));
-    if (t >= SUPPORT.from && t < SUPPORT.to) active.add("support");
     lineEls.forEach((l, i) => l.classList.toggle("is-on", active.has(LINES[i].phase)));
     bar.querySelectorAll(".prog__seg").forEach((s) => s.classList.toggle("is-on", active.has(s.dataset.phase)));
-    support.classList.toggle("is-on", active.has("support"));
+    support.classList.toggle("is-on", t >= SUPPORT.from && t < SUPPORT.to);
     head.style.left = `${Math.min(100, (t / end) * 100)}%`;
   };
   show(0);

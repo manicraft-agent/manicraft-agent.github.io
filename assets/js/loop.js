@@ -21,44 +21,45 @@
   const finalOf = (r) => (runs[r].series.at(-1) || [0, 0])[1];
   const pct = (p) => `${Math.round(Math.max(0, p) * 100)}%`;
   const poseLabel = { tripod: "Tripod, right hand", quad: "Quadpod, left hand", sup: "+ supporting hand" };
-  // Motion programs in the four phases of the paper (reach, contact, manipulation, release). The screening motion
-  // is the harness's three-second joint-axis motion; the support releasing at 73% of the goal is from the run notes.
-  // TODO: the other values are placeholders; replace the agent's program with its program, verbatim, from the log.
+  // Motion programs, written with the program fields of the supp. (Tab. "Fields of a motion program"): approach
+  // (reaching), engage (contact), mode, duration and dwell (manipulation), release and retreat (release). The screening
+  // program uses the harness's values (supp. "Screening"): three seconds of grasp-following, a 0.5 s dwell, 30 mm retreat.
+  // TODO: the agent's values are placeholders; replace them with its program, verbatim, from the run log.
   const programs = {
-    screen: { lines: ["# screening run", "reach(t=0.6)", "contact(t=0.4)", "follow(to=1.0, t=3.0)", "release(\"open\")"],
+    screen: { lines: ["# harness screening", "mode=\"grasp_following\"", "duration=3.0", "dwell=0.5", "retreat=30"],
               label: "Screening motion" },
-    agent: { lines: ["reach(t=0.8)", "contact(t=0.5)", "support(until=0.73)", "follow(to=1.0, t=2.4)", "release(\"open\")"],
+    agent: { lines: ["approach=40", "engage=0.5", "mode=\"grasp_following\"", "duration=2.4", "release=\"open\""],
              label: "Agent's program" },
   };
 
   const steps = [
     { name: "Task", on: ["agent"], wires: [], hist: 1, clip: "try1", dur: 3800,
-      cap: "The agent receives the instruction, three rendered views of the box, and contact candidates computed from the lid's geometry." },
+      cap: "The harness starts the history with the instruction, three rendered views of the box, contact candidates computed from the lid's geometry, and the hand templates." },
 
     { name: "Attempt 1, place", on: ["place"], wires: ["call-place"], hist: 1, pose: "tripod", clip: "try1", dur: 3200,
-      cap: "It calls hand pose placement: a tripod grasp on the lid's front edge with the right hand. A supporting hand is already on the box." },
-    { name: "Attempt 1, program", on: ["program"], wires: ["p2p"], hist: 1, pose: "tripod", code: "screen", typing: true, clip: "try1", dur: 3200,
-      cap: "The harness screens the pose with a three-second joint-axis motion, which moves the hand rigidly with the lid." },
-    { name: "Attempt 1, screen", on: ["sim"], wires: ["p2s"], hist: 1, pose: "tripod", code: "screen", clip: "try1", play: true,
-      cap: "It runs the motion in simulation." },
+      cap: "After writing an interaction plan, the agent calls hand pose placement: a tripod grasp on the lid's front edge with the right hand. A supporting hand is already on the box." },
+    { name: "Attempt 1, program", on: ["program"], wires: ["call-place", "p2p"], hist: 1, pose: "tripod", code: "screen", typing: true, clip: "try1", dur: 3200,
+      cap: "Within the same call, the harness screens the pose with a three-second joint-axis motion, which moves the hand rigidly with the lid." },
+    { name: "Attempt 1, screen", on: ["sim"], wires: ["call-place", "p2p", "p2s"], hist: 1, pose: "tripod", code: "screen", clip: "try1", play: true,
+      cap: "The harness simulates the screening motion. The agent has made one call: hand pose placement." },
     { name: "Attempt 1, report", on: ["agent"], wires: ["report"], hist: 2, pose: "tripod", code: "screen", clip: "try1", end: true, dur: 3600,
       cap: "The lid barely lifts. The report gives the progress after contact, during manipulation and after release, with the base motion and the contact forces." },
 
     { name: "Attempt 2, place", on: ["place"], wires: ["call-place"], hist: 2, pose: "quad", clip: "try2", dur: 3000,
       cap: "A new hand pose: a quadpod with the left hand alone." },
-    { name: "Attempt 2, program", on: ["program"], wires: ["p2p"], hist: 2, pose: "quad", code: "screen", typing: true, clip: "try2", dur: 3000,
-      cap: "The harness screens the new pose with the same joint-axis motion." },
-    { name: "Attempt 2, screen", on: ["sim"], wires: ["p2s"], hist: 2, pose: "quad", code: "screen", clip: "try2", play: true,
-      cap: "It runs the motion in simulation." },
+    { name: "Attempt 2, program", on: ["program"], wires: ["call-place", "p2p"], hist: 2, pose: "quad", code: "screen", typing: true, clip: "try2", dur: 3000,
+      cap: "Within the call, the harness screens the new pose with the same joint-axis motion." },
+    { name: "Attempt 2, screen", on: ["sim"], wires: ["call-place", "p2p", "p2s"], hist: 2, pose: "quad", code: "screen", clip: "try2", play: true,
+      cap: "The harness simulates the screening motion." },
     { name: "Attempt 2, report", on: ["agent"], wires: ["report"], hist: 3, pose: "quad", code: "screen", clip: "try2", end: true, dur: 3800,
       cap: "The lid rises to 82%, but the box tips over with it. Base motion in the report suggests a firmer hold on the box's body." },
 
     { name: "Attempt 3, place", on: ["place"], wires: ["call-place"], hist: 3, pose: "sup", clip: "try3", dur: 3000,
       cap: "The agent adds a supporting hand on the box's side." },
     { name: "Attempt 3, program", on: ["program"], wires: ["call-program"], hist: 3, pose: "sup", code: "agent", typing: true, clip: "try3", dur: 3600,
-      cap: "It writes its own motion program for the two hands." },
+      cap: "Now the agent calls motion programs itself and writes a program for the two hands." },
     { name: "Attempt 3, test", on: ["sim"], wires: ["call-sim"], hist: 3, pose: "sup", code: "agent", clip: "try3", play: true,
-      cap: "It tests the program in simulation." },
+      cap: "It calls simulation feedback to test the program." },
     { name: "Attempt 3, report", on: ["agent"], wires: ["report"], hist: 4, pose: "sup", code: "agent", clip: "try3", end: true, dur: 3200,
       cap: "The lid opens fully. The program meets the success rule, so the agent stops." },
 
@@ -111,7 +112,7 @@
   };
   // Code is typed character by character and coloured like an editor: function names, values, arguments.
   const TOKEN = /(#.*$)|("[^"]*")|(\b\d+(?:\.\d+)?\b)|(\b[a-z_]+(?=\())|(\b[a-z_]+(?==))|([(),=])/g;
-  const KIND = ["c-com", "c-str", "c-num", "c-fn", "c-arg", "c-p"];
+  const KIND = ["c-com", "c-str", "c-num", "c-fn", "c-fn", "c-p"];
   const tokens = (line) => {
     const out = [];
     let last = 0, m;

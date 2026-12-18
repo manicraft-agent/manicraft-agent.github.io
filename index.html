@@ -18,7 +18,7 @@
   <meta name="theme-color" content="#000000">
   <link rel="preload" as="font" type="font/woff2" href="assets/fonts/inter-latin.woff2" crossorigin>
   <link rel="preload" as="image" href="assets/media/1_intro/showroom_first.jpg" fetchpriority="high">
-  <link rel="stylesheet" href="assets/css/site.css?v=f1ab3425">
+  <link rel="stylesheet" href="assets/css/site.css?v=3ecc9452">
 </head>
 <body>
 
@@ -87,7 +87,7 @@
   <div class="wrap">
     <h2 id="method-title">The agent decides the interaction, and three tools make it precise</h2>
     <div class="prose">
-      <p>Dexterous manipulation requires precise contact. An LLM can decide which part to act on, whether to grasp or push it, and whether the other hand should hold the object, but it cannot reliably specify where each finger should go: when it writes the interaction directly as keypoint trajectories, the LLM used by our agent solves only 5% of our benchmark tasks. We therefore build three tools into the harness through which the agent acts. At each turn, the agent reads the interaction history and issues one tool call, and the harness runs it and adds its report to the history.</p>
+      <p>Dexterous manipulation requires precise contact. An LLM can decide which part to act on, whether to grasp or push it, and whether the other hand should hold the object, but it cannot reliably specify where each finger should go: when it writes the interaction directly as keypoint trajectories, the LLM used by our agent solves only 5% of our benchmark tasks. We therefore build three tools into the harness through which the agent acts. At each turn, the agent reads the interaction history and issues one tool call, which the harness validates and executes, adding a structured report to the history.</p>
     </div>
     <!-- The system diagram, animated step by step on the sewing box (assets/js/loop.js).
          One SVG in a 1200 x 744 frame; the clips sit over it at the same coordinates. The agent is a band on top, the
@@ -219,7 +219,7 @@
       <article class="tool">
         <div class="tool__text">
           <h3>Hand pose placement</h3>
-          <p>The agent picks a contact candidate, computed from the part's geometry, and one of 38 hand templates: the 33 grasp types of the GRASP taxonomy<sup><a href="#ref-feix">1</a></sup>, posed for the Shadow hand by Dexonomy<sup><a href="#ref-dexonomy">2</a></sup>, and five pressing postures. A solver fits the template to the part. The harness then screens each pose with a short motion along the joint axis, with the object's base free and then fixed, which shows whether the pose needs a supporting hand.</p>
+          <p>The agent picks a contact candidate, computed from the part's geometry, and one of 38 hand templates: the 33 grasp types of the GRASP taxonomy<sup><a href="#ref-feix">1</a></sup>, posed for the Shadow hand by Dexonomy<sup><a href="#ref-dexonomy">2</a></sup>, and five pressing postures. In a separate call, the agent's LLM places the template's contact regions on the part near the candidate, and a solver fits the wrist and fingers to them. The harness then screens each pose with a short joint-axis motion, with the object's base both free and fixed, so a pose that moves the part only with a fixed base is flagged as needing the supporting hand. Poses that the solver accepts or whose screening run moves the part far enough are reported to the agent, with these runs as ready-to-use motion programs.</p>
         </div>
         <div class="tool__visual">
           <div class="roll" data-roll tabindex="0" aria-label="All 38 hand templates; scroll sideways to see them all"><div class="roll__track" data-roll-track></div></div>
@@ -228,7 +228,7 @@
       <article class="tool">
         <div class="tool__text">
           <h3>Motion programs</h3>
-          <p>For a placed pose, the agent writes the motion as a short program in four phases: reaching, contact, manipulation and release. The harness plans collision-free paths to and from the part, and compiles the program into wrist and finger targets for the hands' controllers.</p>
+          <p>For a placed hand pose, the agent writes a motion program, a structured specification of the hand motion in four phases: reaching, contact, manipulation and release. The harness plans collision-free paths to and from the part, and the program sets what happens along them; in manipulation, the hand follows the part with its grasp, presses on it, or moves through keyframes. The harness compiles the program into wrist and finger targets, tracked by PD controllers, and rejects programs that collide with the scene.</p>
         </div>
         <div class="tool__visual">
 <div class="prog" data-prog>
@@ -241,7 +241,7 @@
       <article class="tool">
         <div class="tool__text">
           <h3>Simulation feedback</h3>
-          <p>Genesis runs the program with two floating Shadow hands. The report gives the part's progress after contact, during manipulation and after release, with the motion of the object's base, the force on other parts and the wrist travel. These point to a revision: base motion, for example, suggests holding the object with the supporting hand.</p>
+          <p>The harness runs each program in Genesis with two floating Shadow hands. The report gives the part's progress after contact, during manipulation and after release, and measures the interaction: the motion of the object's base, the force on parts other than the target, the share of contact force on the template's contact regions, and the wrist travel. These suggest a revision: base motion suggests a firmer hold on the object's body, and force on other parts suggests another contact candidate or template. The agent stops once a program meets the success rule, and its simulation is kept as the task's episode.</p>
         </div>
         <div class="tool__visual">
           <div class="chart" id="progress-chart" role="img" aria-label="Progress of the sewing box lid over time: a quadpod grasp alone stops at 82 percent; with a supporting hand the lid reaches 100 percent."></div>
@@ -259,7 +259,7 @@
   <div class="wrap">
     <h2 id="attempts-title">Intermediate attempts</h2>
     <div class="prose">
-      <p>Every simulation the agent ran on a task, in order, until one met the success rule. Clips play one after another at twice the simulated speed.</p>
+      <p>The attempts on a task, in order, until one met the success rule: the harness's screening runs of new hand poses, then the tests of the agent's programs. Clips play one after another at twice the simulated speed.</p>
     </div>
     <div class="gallery" data-gallery="attempts"></div>
   </div>
@@ -342,8 +342,8 @@
 <script src="assets/js/clips.js?v=873df5c2"></script>
 <script src="assets/js/templates.js?v=4647c337"></script>
 <script src="assets/js/site.js?v=8972b324"></script>
-<script src="assets/js/loop.js?v=6556d4e3"></script>
+<script src="assets/js/loop.js?v=7f5c06f2"></script>
 <script src="assets/js/joints.js?v=fefe43b4"></script>
-<script src="assets/js/tools.js?v=346b72e9"></script>
+<script src="assets/js/tools.js?v=0a7d800a"></script>
 </body>
 </html>

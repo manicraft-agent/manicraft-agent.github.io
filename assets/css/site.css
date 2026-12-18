@@ -587,7 +587,7 @@ main { padding-bottom: 160px; }
 .prog__seg-name { display: block; margin-top: 8px; font: 400 14px/1 var(--mono); color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: clip; transition: color .25s var(--ease); }
 .prog__seg.is-on .prog__seg-name { color: var(--text); }
 .prog__support { position: absolute; top: 6px; height: 14px; border-top: 2px solid #3a4254; transition: border-color .25s var(--ease); }
-.prog__support-name { position: absolute; top: -20px; left: 0; font: 400 14px/1 var(--mono); color: var(--text-3); transition: color .25s var(--ease); }
+.prog__support-name { position: absolute; top: -20px; left: 0; white-space: nowrap; font: 400 14px/1 var(--mono); color: var(--text-3); transition: color .25s var(--ease); }
 .prog__support.is-on { border-color: var(--blue); }
 .prog__support.is-on .prog__support-name { color: var(--blue); }
 .prog__head { position: absolute; top: 24px; width: 2px; height: 18px; margin-left: -1px; background: #f2f4f8; }
