@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Manicraft: Agentic Manipulation of Articulated Objects</title>
+  <meta name="description" content="Manicraft is an agentic framework that synthesizes dexterous manipulation episodes for articulated objects. With it we construct Manicraft-20K: 23,316 simulation-ready episodes over 7,914 object instances from 240 categories.">
+  <link rel="canonical" href="https://manicraft-agent.github.io/">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://manicraft-agent.github.io/">
+  <meta property="og:title" content="Manicraft: Agentic Manipulation of Articulated Objects">
+  <meta property="og:description" content="An agentic framework that synthesizes dexterous manipulation episodes for articulated objects, and Manicraft-20K, 23,316 simulation-ready episodes over 7,914 objects.">
+  <meta property="og:image" content="https://manicraft-agent.github.io/assets/media/1_intro/showroom_first.jpg">
+  <meta property="og:image:width" content="1920">
+  <meta property="og:image:height" content="882">
+  <meta property="og:image:alt" content="Sixteen Manicraft-20K episodes shown together in one scene">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#000000">
+  <link rel="preload" as="font" type="font/woff2" href="assets/fonts/inter-latin.woff2" crossorigin>
+  <link rel="preload" as="image" href="assets/media/1_intro/showroom_first.jpg" fetchpriority="high">
+  <link rel="stylesheet" href="assets/css/site.css?v=f1ab3425">
+</head>
+<body>
+
+<nav class="nav" aria-label="Site">
+  <div class="nav__inner">
+    <a class="nav__brand" href="#top">Manicraft</a>
+    <div class="nav__actions" data-nav-actions aria-hidden="true"></div>
+  </div>
+</nav>
+
+<!-- Hero, as on Articraft: the teaser is pinned and starts clear and full screen. The first half screen of scrolling
+     brings the title in from blur while the teaser darkens to near black; the title then stays pinned on top until the
+     hero scrolls away, so scrolling back up shows it again (assets/js/site.js). -->
+<header class="hero" id="top">
+  <div class="hero__track">
+    <div class="hero__sticky">
+      <video class="hero__video" src="assets/media/1_intro/showroom.mp4" poster="assets/media/1_intro/showroom_first.jpg"
+             muted loop playsinline preload="auto" data-hero aria-label="Sixteen episodes from Manicraft-20K in one scene"></video>
+      <div class="hero__veil" aria-hidden="true"></div>
+      <p class="hero__cap wrap caption" data-hero-cap>Sixteen episodes from Manicraft-20K, each simulated separately and shown in one scene. Hands are <span class="key key--hand">blue</span> and the moving part is <span class="key key--part">orange</span>.</p>
+    </div>
+    <div class="hero__content" data-hero-block>
+      <div class="wrap hero__text">
+        <h1 class="hero__title">Manicraft: Agentic Manipulation of Articulated&nbsp;Objects</h1>
+        <ul class="authors">
+          <li><a href="https://fcendra.github.io">Fernando Julio Cendra</a><sup>1</sup></li>
+          <li><a href="https://www.elliottwu.com/">Shangzhe Wu</a><sup>2&dagger;</sup></li>
+          <li><a href="https://gulvarol.github.io/">Gül Varol</a><sup>1&dagger;</sup></li>
+        </ul>
+        <ul class="affiliations">
+          <li><sup>1</sup>LIGM, CNRS, UGE, ENPC, Institut Polytechnique de Paris</li>
+          <li><sup>2</sup>University of Cambridge</li>
+        </ul>
+        <p class="hero__note"><sup>&dagger;</sup>Equal advising</p>
+        <div class="actions">
+          <a class="button button--icon is-pending" data-link="pdf" aria-disabled="true"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 2.75h7.25l4.75 4.75v13.75h-12z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M13.5 2.75V7.75h5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><text x="12.5" y="17.6" text-anchor="middle" font-size="5.6" font-weight="700" font-family="Inter, Arial, sans-serif" fill="currentColor">PDF</text></svg><span>PDF</span></a>
+          <a class="button button--icon is-pending" data-link="arxiv" aria-disabled="true"><svg class="icon icon--arxiv" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.8423 0a1.0037 1.0037 0 0 0-.922.6078c-.1536.3687-.0438.6275.2938 1.1113l6.9185 8.3597-1.0223 1.1058a1.0393 1.0393 0 0 0 .003 1.4229l1.2292 1.3135-5.4391 6.4444c-.2803.299-.4538.823-.2971 1.1986a1.0253 1.0253 0 0 0 .9585.635.9133.9133 0 0 0 .6891-.3405l5.783-6.126 7.4902 8.0051a.8527.8527 0 0 0 .6835.2597.9575.9575 0 0 0 .8777-.6138c.1577-.377-.017-.7502-.306-1.1407l-7.0518-8.3418 1.0632-1.13a.9626.9626 0 0 0 .0089-1.3165L4.6336.4639s-.3733-.4535-.768-.463zm0 .272h.0166c.2179.0052.4874.2715.5644.3639l.005.006.0052.0055 10.169 10.9905a.6915.6915 0 0 1-.0072.945l-1.0666 1.133-1.4982-1.7724-8.5994-10.39c-.3286-.472-.352-.6183-.2592-.841a.7307.7307 0 0 1 .6704-.4401Zm14.341 1.5701a.877.877 0 0 0-.6554.2418l-5.6962 6.1584 1.6944 1.8319 5.3089-6.5138c.3251-.4335.479-.6603.3247-1.0292a1.1205 1.1205 0 0 0-.9763-.689zm-7.6557 12.2823 1.3186 1.4135-5.7864 6.1295a.6494.6494 0 0 1-.4959.26.7516.7516 0 0 1-.706-.4669c-.1119-.2682.0359-.6864.2442-.9083l.0051-.0055.0047-.0055z"/></svg><span>arXiv</span></a>
+          <a class="button button--icon is-pending" data-link="code" aria-disabled="true"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg><span>Code and data</span></a>
+          <a class="button button--icon is-pending" data-link="video" aria-disabled="true"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg><span>Video</span></a>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+
+<section class="section section--lead" aria-labelledby="overview-title">
+  <div class="wrap lead-grid">
+    <figure class="joints" id="joints">
+      <svg class="joints__svg" viewBox="0 0 520 580" role="img" aria-labelledby="joints-title">
+        <title id="joints-title">An articulated cabinet: a lid turns on its hinge, a drawer slides out and a dial keeps turning, each held at its contacts by fingertips.</title>
+      </svg>
+    </figure>
+    <div class="prose lead-text">
+    <h2 class="visually-hidden" id="overview-title">Overview</h2>
+    <p class="lead">Dexterous robots must be able to manipulate articulated objects, for example to open a lid, turn a knob, or pull out a drawer. Learning this skill requires interaction data that covers a wide range of objects and articulation mechanisms, and that is simulation-ready, i.e., executable in a physics simulator.</p>
+    <p>We present Manicraft, an agentic framework that synthesizes dexterous manipulation episodes for articulated objects. Given a simulation-ready asset and a task instruction, an LLM agent selects contact candidates derived from asset geometry, adapts reusable hand templates, assigns hand roles, and writes executable motion programs. It tests these programs in physics simulation and revises them using feedback on contact, articulation progress, and object base motion, without per-object demonstrations or manually annotated affordance keypoints.</p>
+    <p class="lead lead--data">Using Manicraft, we construct <span class="brand"><span class="brand__name">Manicraft</span><span class="brand__k">-20K</span></span>, a dataset of <span class="stat">23,316</span> simulation-ready manipulation episodes over <span class="stat">7,914</span> object instances from <span class="stat">240</span> categories.</p>
+    <p>On Manicraft-Bench, a benchmark of 100 articulated manipulation tasks, Manicraft succeeds on 83% of the tasks, and pretraining on Manicraft-20K improves <span class="nowrap">hand-object</span> motion generation.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="method" aria-labelledby="method-title">
+  <div class="wrap">
+    <h2 id="method-title">The agent decides the interaction, and three tools make it precise</h2>
+    <div class="prose">
+      <p>Dexterous manipulation requires precise contact. An LLM can decide which part to act on, whether to grasp or push it, and whether the other hand should hold the object, but it cannot reliably specify where each finger should go: when it writes the interaction directly as keypoint trajectories, the LLM used by our agent solves only 5% of our benchmark tasks. We therefore build three tools into the harness through which the agent acts. At each turn, the agent reads the interaction history and issues one tool call, and the harness runs it and adds its report to the history.</p>
+    </div>
+    <!-- The system diagram, animated step by step on the sewing box (assets/js/loop.js).
+         One SVG in a 1200 x 744 frame; the clips sit over it at the same coordinates. The agent is a band on top, the
+         harness's three tools sit below it, each in its own colour, and the episode is on the right.
+         Without JavaScript, the static figure. -->
+    <figure class="sysfig" id="loop" aria-label="Manicraft's agent loop on the sewing box, step by step">
+      <div class="sysfig__scroll">
+        <div class="sysfig__frame">
+          <svg class="sysfig__svg" viewBox="0 0 1200 744" role="img" aria-labelledby="sysfig-title">
+            <title id="sysfig-title">The LLM agent calls the harness's tools: place a hand, program the motion, simulate. The simulation's report returns to the agent, and the final simulation becomes the episode.</title>
+            <defs>
+              <marker id="mk-dim" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#3a4254"/></marker>
+              <marker id="mk-light" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#d3d9e4"/></marker>
+              <marker id="mk-place" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#57cdbf"/></marker>
+              <marker id="mk-program" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#dfb95d"/></marker>
+              <marker id="mk-sim" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#d3d9e4"/></marker>
+            </defs>
+
+            <!-- The agent's bus: every call leaves it and every report returns to it. -->
+            <line class="bus" x1="0" y1="200" x2="900" y2="200"/>
+
+            <!-- Harness: corner brackets and a name tag on the top edge, no box. -->
+            <path class="bracket" d="M0 270 V250 H20 M880 250 H900 V270 M900 724 V744 H880 M20 744 H0 V724"/>
+            <g class="tag tag--harness" data-tag><rect x="44" y="233" width="116" height="34" rx="3"/><text x="60" y="256">Harness</text></g>
+            <line class="sep" x1="304" y1="350" x2="304" y2="706"/>
+            <line class="sep" x1="596" y1="350" x2="596" y2="706"/>
+
+            <!-- Calls drop from the bus onto each tool's marker; the report rises from Simulate. The flow between
+                 tools runs along the heading row, from the end of one title to the next tool's marker (set by the
+                 script once the fonts have loaded). Active lines carry square packets. -->
+            <g class="wire" data-wire="call-place" style="--c:var(--place)"><path class="wire__base" d="M29 204 V314"/><path class="wire__flow" d="M29 204 V314"/></g>
+            <g class="wire" data-wire="call-program" style="--c:var(--program)"><path class="wire__base" d="M327 204 V314"/><path class="wire__flow" d="M327 204 V314"/></g>
+            <g class="wire" data-wire="call-sim" style="--c:var(--sim)"><path class="wire__base" d="M619 204 V314"/><path class="wire__flow" d="M619 204 V314"/></g>
+            <g class="wire wire--report" data-wire="report" style="--c:var(--sim)"><path class="wire__base" d="M676 314 V206"/><path class="wire__flow" d="M676 314 V206"/></g>
+            <g class="wire" data-wire="p2p" style="--c:var(--program)"><path class="wire__base" d="M184 326 H308"/><path class="wire__flow" d="M184 326 H308"/></g>
+            <g class="wire" data-wire="p2s" style="--c:var(--sim)"><path class="wire__base" d="M550 326 H602"/><path class="wire__flow" d="M550 326 H602"/></g>
+            <g class="wire" data-wire="out" style="--c:#f2f4f8"><path class="wire__base" d="M734 326 H920"/><path class="wire__flow" d="M734 326 H920"/></g>
+            <rect class="port" x="25.5" y="196.5" width="7" height="7"/><rect class="port" x="323.5" y="196.5" width="7" height="7"/><rect class="port" x="615.5" y="196.5" width="7" height="7"/><rect class="port" x="672.5" y="196.5" width="7" height="7"/>
+            <text class="wire__tag" data-wire-tag="call-place" x="41" y="294">call</text>
+            <text class="wire__tag" data-wire-tag="call-program" x="339" y="294">call</text>
+            <text class="wire__tag" data-wire-tag="call-sim" x="607" y="294" text-anchor="end">call</text>
+            <text class="wire__tag" data-wire-tag="report" x="688" y="294">report</text>
+
+            <!-- LLM agent -->
+            <g class="node node--agent" data-node="agent">
+              <g class="tag tag--agent" data-tag><rect x="0" y="9" width="132" height="34" rx="3"/><text x="16" y="32">LLM agent</text></g>
+              <image href="assets/img/loop/rest.webp" x="0" y="58" width="132" height="98" preserveAspectRatio="xMinYMid meet"/>
+              <text class="instr-label" x="160" y="94">Instruction</text>
+              <text class="instr" x="160" y="130">Open the lid on the sewing box fully.</text>
+              <text class="mono mono--head" x="700" y="32">History</text>
+              <g class="hist" data-h="0"><text class="mono" x="700" y="74">Task</text><text class="mono mono--dim" x="830" y="74">views, candidates</text></g>
+              <g class="hist" data-h="1"><text class="mono" x="700" y="106">Attempt 1</text><text class="mono mono--dim" x="830" y="106">tripod</text><text class="mono t-fail" x="1200" y="106" text-anchor="end">4%</text></g>
+              <g class="hist" data-h="2"><text class="mono" x="700" y="138">Attempt 2</text><text class="mono mono--dim" x="830" y="138">quadpod</text><text class="mono t-fail" x="1200" y="138" text-anchor="end">82%</text></g>
+              <g class="hist" data-h="3"><text class="mono" x="700" y="170">Attempt 3</text><text class="mono mono--dim" x="830" y="170">two hands</text><text class="mono t-pass" x="1200" y="170" text-anchor="end">100%</text></g>
+            </g>
+
+            <!-- The three tools: columns on one grid, separated by hairlines. -->
+            <g class="node tool" data-node="place">
+              <rect class="mark" x="24" y="321" width="10" height="10" style="fill:var(--place)"/>
+              <text class="tool__title" x="42" y="332">Hand pose placement</text>
+              <image data-pose="tripod" href="assets/img/loop/tripod_place.webp" x="24" y="356" width="258" height="194" preserveAspectRatio="xMidYMid meet"/>
+              <image data-pose="quad" href="assets/img/loop/quad_place.webp" x="24" y="356" width="258" height="194" preserveAspectRatio="xMidYMid meet"/>
+              <image data-pose="sup" href="assets/img/loop/sup_place.webp" x="24" y="356" width="258" height="194" preserveAspectRatio="xMidYMid meet"/>
+              <text class="node__text" data-label="place" x="24" y="604"></text>
+            </g>
+
+            <g class="node tool" data-node="program">
+              <rect class="mark" x="322" y="321" width="10" height="10" style="fill:var(--program)"/>
+              <text class="tool__title" x="340" y="332">Motion programs</text>
+              <text class="code" data-code="0" x="322" y="392"></text>
+              <text class="code" data-code="1" x="322" y="424"></text>
+              <text class="code" data-code="2" x="322" y="456"></text>
+              <text class="code" data-code="3" x="322" y="488"></text>
+              <text class="code" data-code="4" x="322" y="520"></text>
+              <text class="node__text" data-label="program" x="322" y="604"></text>
+            </g>
+
+            <g class="node tool" data-node="sim">
+              <rect class="mark" x="614" y="321" width="10" height="10" style="fill:var(--sim)"/>
+              <text class="tool__title" x="632" y="332">Simulation feedback</text>
+              <rect class="bar__track" x="614" y="568" width="262" height="2"/>
+              <rect class="bar__fill" data-bar x="614" y="567" width="0" height="4"/>
+              <text class="node__text" data-label="sim" x="614" y="604"></text>
+              <g data-chart></g>
+            </g>
+
+            <!-- Episode -->
+            <g class="node node--episode" data-node="episode">
+              <rect class="mark" x="932" y="321" width="10" height="10" style="fill:#f2f4f8"/>
+              <text class="node__title" x="950" y="332">Episode</text>
+              <text class="node__text" data-label="episode" x="932" y="604"></text>
+            </g>
+          </svg>
+
+          <video class="sysfig__clip" data-clip="try1" style="left:51.167%;top:47.849%;width:21.833%;height:26.344%" data-src="assets/media/loop/try1.mp4" data-poster="assets/media/loop/try1.jpg" muted playsinline preload="none" tabindex="-1" aria-hidden="true"></video>
+          <video class="sysfig__clip" data-clip="try2" style="left:51.167%;top:47.849%;width:21.833%;height:26.344%" data-src="assets/media/loop/try2.mp4" data-poster="assets/media/loop/try2.jpg" muted playsinline preload="none" tabindex="-1" aria-hidden="true"></video>
+          <video class="sysfig__clip" data-clip="try3" style="left:51.167%;top:47.849%;width:21.833%;height:26.344%" data-src="assets/media/loop/try3.mp4" data-poster="assets/media/loop/try3.jpg" muted playsinline preload="none" tabindex="-1" aria-hidden="true"></video>
+          <video class="sysfig__clip" data-clip="episode" style="left:77.667%;top:47.849%;width:21.833%;height:26.344%" data-src="assets/media/loop/episode.mp4" data-poster="assets/media/loop/episode.jpg" muted playsinline preload="none" tabindex="-1" aria-hidden="true"></video>
+        </div>
+      </div>
+
+      <div class="runbar">
+        <button class="runbar__btn" type="button" data-play aria-label="Pause">
+          <svg class="runbar__icon runbar__icon--pause" viewBox="0 0 16 16" aria-hidden="true"><rect x="3.5" y="2.5" width="3" height="11" rx="1"/><rect x="9.5" y="2.5" width="3" height="11" rx="1"/></svg>
+          <svg class="runbar__icon runbar__icon--play" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 2.8 L13 8 L4.5 13.2 Z"/></svg>
+        </button>
+        <div class="runbar__scrub" data-scrub role="slider" tabindex="0" aria-label="Position in the run" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+          <div class="runbar__rail"><i data-fill></i></div>
+          <span class="runbar__tick" style="left:20%"></span>
+          <span class="runbar__tick" style="left:40%"></span>
+          <span class="runbar__tick" style="left:60%"></span>
+          <span class="runbar__tick" style="left:80%"></span>
+          <span class="runbar__thumb" data-thumb></span>
+        </div>
+        <span class="runbar__readout" data-readout aria-live="off">Task</span>
+      </div>
+      <div class="runbar__segments" role="group" aria-label="Jump to a part of the run">
+        <button type="button" data-seg="0">Task</button>
+        <button type="button" data-seg="1"><span class="seg-word">Attempt </span>1</button>
+        <button type="button" data-seg="2"><span class="seg-word">Attempt </span>2</button>
+        <button type="button" data-seg="3"><span class="seg-word">Attempt </span>3</button>
+        <button type="button" data-seg="4">Episode</button>
+      </div>
+      <p class="sysfig__caption" data-caption>The agent reads the history and calls one tool per turn. On the sewing box, a tripod barely lifts the lid, a one-hand quadpod tips the box over, and with a supporting hand the next program opens the lid fully.</p>
+      <noscript><img src="assets/img/framework_dark.webp" alt="Manicraft overview on the sewing box" width="2800" height="1095"></noscript>
+    </figure>
+
+    <div class="tools">
+      <article class="tool">
+        <div class="tool__text">
+          <h3>Hand pose placement</h3>
+          <p>The agent picks a contact candidate, computed from the part's geometry, and one of 38 hand templates: the 33 grasp types of the GRASP taxonomy<sup><a href="#ref-feix">1</a></sup>, posed for the Shadow hand by Dexonomy<sup><a href="#ref-dexonomy">2</a></sup>, and five pressing postures. A solver fits the template to the part. The harness then screens each pose with a short motion along the joint axis, with the object's base free and then fixed, which shows whether the pose needs a supporting hand.</p>
+        </div>
+        <div class="tool__visual">
+          <div class="roll" data-roll tabindex="0" aria-label="All 38 hand templates; scroll sideways to see them all"><div class="roll__track" data-roll-track></div></div>
+        </div>
+      </article>
+      <article class="tool">
+        <div class="tool__text">
+          <h3>Motion programs</h3>
+          <p>For a placed pose, the agent writes the motion as a short program in four phases: reaching, contact, manipulation and release. The harness plans collision-free paths to and from the part, and compiles the program into wrist and finger targets for the hands' controllers.</p>
+        </div>
+        <div class="tool__visual">
+<div class="prog" data-prog>
+            <pre class="prog__code" aria-label="The agent's motion program for the sewing box"><code data-prog-code></code></pre>
+            <video class="prog__clip" data-prog-clip data-src="assets/media/loop/try3.mp4" data-poster="assets/media/loop/try3.jpg" muted playsinline preload="none" aria-label="The program running in simulation"></video>
+            <div class="prog__phases" data-prog-phases aria-hidden="true"></div>
+          </div>
+        </div>
+      </article>
+      <article class="tool">
+        <div class="tool__text">
+          <h3>Simulation feedback</h3>
+          <p>Genesis runs the program with two floating Shadow hands. The report gives the part's progress after contact, during manipulation and after release, with the motion of the object's base, the force on other parts and the wrist travel. These point to a revision: base motion, for example, suggests holding the object with the supporting hand.</p>
+        </div>
+        <div class="tool__visual">
+          <div class="chart" id="progress-chart" role="img" aria-label="Progress of the sewing box lid over time: a quadpod grasp alone stops at 82 percent; with a supporting hand the lid reaches 100 percent."></div>
+        </div>
+      </article>
+    </div>
+    <ol class="refs">
+      <li id="ref-feix">T. Feix, J. Romero, H.-B. Schmiedmayer, A. M. Dollar, D. Kragic. The GRASP taxonomy of human grasp types. IEEE THMS, 2016.</li>
+      <li id="ref-dexonomy">J. Chen, Y. Ke, L. Peng, H. Wang. Dexonomy: Synthesizing all dexterous grasp types in a grasp taxonomy. RSS, 2025.</li>
+    </ol>
+  </div>
+</section>
+
+<section class="section" id="attempts" aria-labelledby="attempts-title">
+  <div class="wrap">
+    <h2 id="attempts-title">Intermediate attempts</h2>
+    <div class="prose">
+      <p>Every simulation the agent ran on a task, in order, until one met the success rule. Clips play one after another at twice the simulated speed.</p>
+    </div>
+    <div class="gallery" data-gallery="attempts"></div>
+  </div>
+</section>
+
+<section class="section" id="dataset" aria-labelledby="dataset-title">
+  <div class="wrap">
+    <h2 id="dataset-title">Manicraft-20K holds 23,316 episodes on 7,914 objects</h2>
+    <div class="prose">
+      <p>We apply Manicraft to 28,457 tasks generated from <a href="https://articraft3d.github.io">Articraft-10K</a>, one for each selected part, or one per direction if the part can move both ways, and keep an episode only if it meets the success rule, which holds for 81.9% of the attempted tasks. Each episode records, at 200&nbsp;Hz, the joint states and link poses of the object and the hands, the controller targets and gains, and every contact with its force and penetration.</p>
+      <p>The objects come from 240 categories, weigh from 8&nbsp;g to 35.7&nbsp;t, and measure from 3.5&nbsp;cm to 20&nbsp;m. In 734 episodes a supporting hand holds the object's body while the other hand moves the part.</p>
+    </div>
+    <div class="gallery" data-gallery="dataset"></div>
+  </div>
+</section>
+
+<section class="section" id="diverse" aria-labelledby="diverse-title">
+  <div class="wrap">
+    <h2 id="diverse-title">Diverse episodes of one task</h2>
+    <div class="prose">
+      <p>Manicraft-20K keeps one episode per task, but Manicraft can produce several distinct episodes of the same task. The first run uses the standard configuration. In each later run, the initial history also lists the hand poses of the earlier successful episodes and asks the agent to use a different contact candidate or hand template. Over 20 tasks with five runs each, 4.75 of the 5 runs succeed on average, using 4.45 distinct combinations of contact candidate, hand template and hand.</p>
+    </div>
+    <div class="gallery" data-gallery="diverse"></div>
+  </div>
+</section>
+
+<section class="section" id="benchmark" aria-labelledby="benchmark-title">
+  <div class="wrap">
+    <h2 id="benchmark-title">Manicraft succeeds on 83 of 100 benchmark tasks, and each of its components contributes</h2>
+    <div class="prose">
+      <p>Manicraft-Bench has 100 tasks on 70 assets, with revolute, continuous and prismatic joints, on freestanding and mounted objects. A task counts as solved only if the part ends within 10% of its goal when the task's ending condition is checked, for example after the hand lets go.</p>
+    </div>
+    <div class="table-wrap">
+      <table class="results">
+        <caption class="visually-hidden">Success rate and mean progress on Manicraft-Bench</caption>
+        <thead>
+          <tr><th scope="col">Method</th><th scope="col" class="num">Success rate (%)</th><th scope="col" class="bar-col"><span class="visually-hidden">Success rate bar</span></th><th scope="col" class="num">Mean progress (%)</th></tr>
+        </thead>
+        <tbody data-results></tbody>
+      </table>
+    </div>
+    <p class="note">(a1) Template search: the grasp found by exhaustive template search, moved along the joint axis, with no agent, motion planning or simulation feedback. (a2) Agent and template: the agent's contacts and templates, moved along the joint axis without simulation feedback. (a3) w/o simulation: no hand pose screening and no simulation feedback. (a4, a5) w/o template: hands placed from agent-predicted wrist and fingertip keypoints (a4) or with GraspQP<sup><a href="#ref-graspqp">3</a></sup> grasps (a5). (a6) Two templates: only the prismatic 2-finger grasp and the 1-finger push. (a7) w/o motion planning: joint-axis motion instead of the agent's motion program.</p>
+    <ol class="refs" start="3">
+      <li id="ref-graspqp">R. Zurbrügg, A. Cramariuc, M. Hutter. GraspQP: Differentiable optimization of force closure for diverse and robust dexterous grasping. CoRL, 2025.</li>
+    </ol>
+
+    <h3 class="subhead">Four tasks, solved and unsolved</h3>
+    <p class="intro">Manicraft is shown last. The bar under each clip is the part's progress; clips play at twice the simulated speed.</p>
+    <div class="gallery" data-gallery="benchmark"></div>
+  </div>
+</section>
+
+<section class="section" id="failures" aria-labelledby="failures-title">
+  <div class="wrap">
+    <h2 id="failures-title">Most failures involve small objects or thin parts</h2>
+    <div class="prose">
+      <p>Manicraft fails on 17 of the 100 benchmark tasks, 9 of them on small objects or thin parts. A light object moves with the hand unless its body is held, and a thin part offers only a narrow strip that the fingers slip off. One example for each cause:</p>
+    </div>
+    <div class="gallery" data-gallery="failures"></div>
+  </div>
+</section>
+
+<section class="section" id="citation" aria-labelledby="citation-title">
+  <div class="wrap">
+    <h2 id="citation-title">Citation</h2>
+    <div class="bibtex">
+      <pre class="code" id="bibtex-text"><code>@article{cendra2026manicraft,
+  title   = {Manicraft: Agentic Manipulation of Articulated Objects},
+  author  = {Fernando Julio Cendra and Shangzhe Wu and G{\"u}l Varol},
+  journal = {arXiv preprint},
+  year    = {2026}
+}</code></pre>
+      <button class="button button--small" type="button" data-copy="bibtex-text">Copy BibTeX</button>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<script src="assets/js/clips.js?v=873df5c2"></script>
+<script src="assets/js/templates.js?v=4647c337"></script>
+<script src="assets/js/site.js?v=8972b324"></script>
+<script src="assets/js/loop.js?v=6556d4e3"></script>
+<script src="assets/js/joints.js?v=fefe43b4"></script>
+<script src="assets/js/tools.js?v=346b72e9"></script>
+</body>
+</html>

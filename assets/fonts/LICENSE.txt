@@ -1,0 +1,12 @@
+Fonts in this folder
+
+inter-latin.woff2, inter-latin-ext.woff2
+  Inter, Copyright 2016 The Inter Project Authors (https://github.com/rsms/inter)
+
+jetbrains-mono-latin.woff2, jetbrains-mono-latin-ext.woff2
+  JetBrains Mono, Copyright 2020 The JetBrains Mono Project Authors (https://github.com/JetBrains/JetBrainsMono)
+
+Both fonts are licensed under the SIL Open Font License, Version 1.1. The full license text is available at
+https://openfontlicense.org/open-font-license-official-text/ . These files are the Latin and Latin Extended
+subsets served by Google Fonts, unmodified, and inter-dagger.woff2, a subset of
+inter-latin-ext.woff2 that holds only the dagger (U+2020).

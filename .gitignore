@@ -1,0 +1,6 @@
+.claude/
+.DS_Store
+__pycache__/
+*.pyc
+# Earlier template images, kept locally but not published (the page uses assets/img/templates/)
+assets/img/template_*.png
