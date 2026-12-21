@@ -17,7 +17,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <meta name="theme-color" content="#000000">
   <link rel="preload" as="font" type="font/woff2" href="assets/fonts/inter-latin.woff2" crossorigin>
-  <link rel="preload" as="image" href="assets/media/1_intro/showroom_first.jpg" fetchpriority="high">
+  <link rel="preload" as="image" href="assets/media/1_intro/showroom_bg.jpg" fetchpriority="high">
   <link rel="stylesheet" href="assets/css/site.css?v=7ad39a35">
 </head>
 <body>
@@ -29,11 +29,12 @@
   </div>
 </nav>
 
-<!-- Hero: one screen, the title over the teaser, which plays blurred and darkened behind it. -->
+<!-- Hero: one screen, the title over the teaser, which plays blurred and darkened behind it. Being blurred, it uses
+     half-width copies (showroom_bg.*); the full-size frame stays the link preview (og:image). -->
 <header class="hero" id="top">
   <div class="hero__track">
     <div class="hero__sticky">
-      <video class="hero__video" src="assets/media/1_intro/showroom.mp4" poster="assets/media/1_intro/showroom_first.jpg"
+      <video class="hero__video" src="assets/media/1_intro/showroom_bg.mp4" poster="assets/media/1_intro/showroom_bg.jpg"
              muted loop playsinline preload="auto" data-hero aria-label="Sixteen episodes from Manicraft-20K in one scene"></video>
       <div class="hero__veil" aria-hidden="true"></div>
     </div>
