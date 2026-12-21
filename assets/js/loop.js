@@ -34,37 +34,37 @@
 
   const steps = [
     { name: "Task", on: ["agent"], wires: [], hist: 1, clip: "try1", dur: 3800,
-      cap: "The harness starts the history with the instruction, three rendered views of the box, contact candidates computed from the lid's geometry, and the hand templates." },
+      cap: "The task: an instruction and a simulation-ready asset." },
 
     { name: "Attempt 1, place", on: ["place"], wires: ["call-place"], hist: 1, pose: "tripod", clip: "try1", dur: 3200,
-      cap: "After writing an interaction plan, the agent calls hand pose placement: a tripod grasp on the lid's front edge with the right hand. A supporting hand is already on the box." },
+      cap: "Attempt 1: the agent places a tripod grasp with the right hand." },
     { name: "Attempt 1, program", on: ["program"], wires: ["call-place", "p2p"], hist: 1, pose: "tripod", code: "screen", typing: true, clip: "try1", dur: 3200,
-      cap: "Within the same call, the harness screens the pose with a three-second joint-axis motion, which moves the hand rigidly with the lid." },
+      cap: "In the same call, the harness screens the pose." },
     { name: "Attempt 1, screen", on: ["sim"], wires: ["call-place", "p2p", "p2s"], hist: 1, pose: "tripod", code: "screen", clip: "try1", play: true,
-      cap: "The harness simulates the screening motion. The agent has made one call: hand pose placement." },
+      cap: "The screening run in simulation." },
     { name: "Attempt 1, report", on: ["agent"], wires: ["report"], hist: 2, pose: "tripod", code: "screen", clip: "try1", end: true, dur: 3600,
-      cap: "The lid barely lifts. The report gives the progress after contact, during manipulation and after release, with the base motion and the contact forces." },
+      cap: "The lid barely lifts: 4%." },
 
     { name: "Attempt 2, place", on: ["place"], wires: ["call-place"], hist: 2, pose: "quad", clip: "try2", dur: 3000,
-      cap: "A new hand pose: a quadpod with the left hand alone." },
+      cap: "Attempt 2: a quadpod with the left hand alone." },
     { name: "Attempt 2, program", on: ["program"], wires: ["call-place", "p2p"], hist: 2, pose: "quad", code: "screen", typing: true, clip: "try2", dur: 3000,
-      cap: "Within the call, the harness screens the new pose with the same joint-axis motion." },
+      cap: "The harness screens it the same way." },
     { name: "Attempt 2, screen", on: ["sim"], wires: ["call-place", "p2p", "p2s"], hist: 2, pose: "quad", code: "screen", clip: "try2", play: true,
-      cap: "The harness simulates the screening motion." },
+      cap: "The screening run in simulation." },
     { name: "Attempt 2, report", on: ["agent"], wires: ["report"], hist: 3, pose: "quad", code: "screen", clip: "try2", end: true, dur: 3800,
-      cap: "The lid rises to 82%, but the box tips over with it. Base motion in the report suggests a firmer hold on the box's body." },
+      cap: "The lid reaches 82%, but the box tips over." },
 
     { name: "Attempt 3, place", on: ["place"], wires: ["call-place"], hist: 3, pose: "sup", clip: "try3", dur: 3000,
-      cap: "The agent adds a supporting hand on the box's side." },
+      cap: "Attempt 3: the agent adds a supporting hand." },
     { name: "Attempt 3, program", on: ["program"], wires: ["call-program"], hist: 3, pose: "sup", code: "agent", typing: true, clip: "try3", dur: 3600,
-      cap: "Now the agent calls motion programs itself and writes a program for the two hands." },
+      cap: "It writes a motion program for both hands." },
     { name: "Attempt 3, test", on: ["sim"], wires: ["call-sim"], hist: 3, pose: "sup", code: "agent", clip: "try3", play: true,
-      cap: "It calls simulation feedback to test the program." },
+      cap: "It tests the program in simulation." },
     { name: "Attempt 3, report", on: ["agent"], wires: ["report"], hist: 4, pose: "sup", code: "agent", clip: "try3", end: true, dur: 3200,
-      cap: "The lid opens fully. The program meets the success rule, so the agent stops." },
+      cap: "The lid opens fully: 100%. The agent stops." },
 
     { name: "Episode", on: ["episode"], wires: ["out"], hist: 4, pose: "sup", code: "agent", clip: "try3", end: true, episode: true, hold: 3200,
-      cap: "The simulation of this program is kept as the task's episode." },
+      cap: "This simulation is kept as the episode." },
   ];
   const segFirst = [0, 1, 5, 9, 13];
   const segOf = (i) => segFirst.filter((f) => f <= i).length - 1;

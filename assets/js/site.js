@@ -30,7 +30,7 @@
     }
   };
   window.noOrphans = noOrphans;
-  const ORPHAN_TARGETS = ".prose p, .intro, .note, .caption, .clip__text, .panel__lede, .tool__text p, .refs li, .sysfig__caption";
+  const ORPHAN_TARGETS = ".about, .about__key, .prose p, .intro, .note, .caption, .clip__text, .panel__lede, .tool__text p, .refs li, .sysfig__caption";
   const fixOrphans = () => document.querySelectorAll(ORPHAN_TARGETS).forEach(noOrphans);
   const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -121,40 +121,63 @@
     }
   }, { threshold: 0.2 });
 
+  // The hero's teaser is a blurred background: it plays while on screen, or stays on its first frame if the visitor
+  // prefers reduced motion.
   const hero = document.querySelector("[data-hero]");
-  if (hero) {
-    if (reduceMotion) hero.controls = true;
-    else watcher.observe(hero);
-  }
+  if (hero && !reduceMotion) watcher.observe(hero);
 
   // ---------------------------------------------------------------------------------------------------------------
-  // Hero, as on Articraft: over the first half screen of scrolling the title comes in from blur and the teaser behind
-  // it blurs and darkens to near black; then both stay pinned until the hero scrolls away. Everything follows the
-  // scroll position, so scrolling back up reverses it.
+  // The supplementary video: chapters seek and play; the chapter being watched is marked.
 
-  const heroTrack = document.querySelector(".hero__track");
-  const heroSticky = document.querySelector(".hero__sticky");
-  const heroBlock = document.querySelector("[data-hero-block]");
-  const heroCap = document.querySelector("[data-hero-cap]");
-  if (heroTrack && heroSticky && heroBlock) {
-    const smooth = (x) => { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x); };
-    let queued = false;
-    const update = () => {
-      queued = false;
-      const p = smooth(-heroTrack.getBoundingClientRect().top / (innerHeight * 0.55));
-      heroBlock.style.opacity = p.toFixed(3);
-      heroBlock.style.filter = p > 0.995 ? "none" : `blur(${((1 - p) * 16).toFixed(1)}px)`;
-      heroBlock.style.transform = reduceMotion ? "none" : `translateY(${((1 - p) * 48).toFixed(1)}px)`;
-      heroBlock.style.pointerEvents = p > 0.6 ? "" : "none";
-      heroBlock.style.visibility = p > 0.01 ? "visible" : "hidden";
-      heroSticky.style.setProperty("--blur", (p * 10).toFixed(2));
-      heroSticky.style.setProperty("--veil", (p * 0.82).toFixed(3));
-      if (heroCap) heroCap.style.opacity = Math.max(0, 1 - p * 2.2).toFixed(3);
+  const supp = document.querySelector("[data-supp]");
+  const chapters = [...document.querySelectorAll(".chapters [data-t]")];
+  if (supp && chapters.length) {
+    chapters.forEach((b) => b.addEventListener("click", () => {
+      const t = Number(b.dataset.t);
+      const go = () => { supp.currentTime = t; supp.play().catch(() => {}); };
+      if (supp.readyState >= 1) go();
+      else { supp.preload = "metadata"; supp.addEventListener("loadedmetadata", go, { once: true }); supp.load(); }
+    }));
+    const mark = () => {
+      let on = -1;
+      chapters.forEach((b, i) => { if (supp.currentTime >= Number(b.dataset.t) - 0.25) on = i; });
+      chapters.forEach((b, i) => b.classList.toggle("is-on", i === on));
     };
-    const queue = () => { if (!queued) { queued = true; requestAnimationFrame(update); } };
-    addEventListener("scroll", queue, { passive: true });
-    addEventListener("resize", queue);
-    update();
+    supp.addEventListener("timeupdate", mark);
+    supp.addEventListener("seeked", mark);
+  }
+
+  // The video plays without sound unless asked: a button on the player turns the narration on (and starts the video
+  // if it has not started) and off again. It follows the player's own mute control too. The first time the video
+  // plays muted, the button glows once so it is noticed.
+  const sound = document.querySelector("[data-sound]");
+  if (supp && sound) {
+    supp.muted = true;
+    const label = sound.querySelector(".sound__label");
+    const sync = () => {
+      const on = !supp.muted && supp.volume > 0;
+      sound.classList.toggle("is-on", on);
+      label.textContent = on ? "Mute narration" : "Turn on narration";
+      sound.title = on ? "Mute narration" : "";
+    };
+    sound.addEventListener("click", () => {
+      const turnOn = supp.muted || supp.volume === 0;
+      supp.muted = !turnOn;
+      if (turnOn) {
+        if (supp.volume === 0) supp.volume = 1;
+        if (supp.paused) supp.play().catch(() => {});
+      }
+      sync();
+    });
+    supp.addEventListener("volumechange", sync);
+    let nudged = false;
+    supp.addEventListener("play", () => {
+      if (nudged || !supp.muted || reduceMotion) return;
+      nudged = true;
+      sound.classList.add("is-nudge");
+      sound.addEventListener("animationend", () => sound.classList.remove("is-nudge"), { once: true });
+    });
+    sync();
   }
 
   // ---------------------------------------------------------------------------------------------------------------
@@ -202,7 +225,7 @@
       row.append(out);
     }
     cap.append(row);
-    if (o.text) cap.append(el("p", "clip__text", o.text));
+    if (o.text) cap.append(el("p", "clip__text" + (o.textInstr ? " instr" : ""), o.text));
     fig.append(cap);
     return fig;
   }
@@ -268,24 +291,152 @@
     `<span class="instr-label">Instruction</span> <span class="instr">${instruction}</span>${extra ? `<span class="panel__extra">${extra}</span>` : ""}`;
 
   // ---------------------------------------------------------------------------------------------------------------
-  // Dataset: four episodes per interaction type.
+  // Manicraft-20K highlights, as on UpMimic: one large card at a time, the neighbours peeking in at the sides. Cards
+  // advance on their own while the section is on screen (the active dot fills as the card's time runs out); arrows,
+  // dots, swipes and the arrow keys move between them, and the pause button stops the advance. Only the current card's
+  // clips play.
 
-  const datasetRoot = document.querySelector('[data-gallery="dataset"]');
-  if (datasetRoot) {
-    const groups = [
-      ["Translate", "2_dataset/grid1_"],
-      ["Rotate", "2_dataset/grid2_"],
-      ["Knobs and handles", "2_dataset/grid3_"],
-      ["Press", "2_dataset/grid4_"],
-      ["Hinge", "2_dataset/grid5_"],
-      ["Two hands", "2_dataset/grid6_"],
+  const hlRoot = document.querySelector("[data-highlights]");
+  if (hlRoot) {
+    const D = "2_dataset/";
+    const cards = [
+      { head: '<span class="stat">23,316</span> <span class="nowrap">simulation-ready</span> episodes.', sub: "7,914 objects from 240 categories.", mosaic: true,
+        keys: ["grid1_Translate/1_cash_register", "grid2_Rotate/1_desk_lamp", "grid4_Press/3_arcade_stick_all_the_way_down", "grid5_Hinge/3_mailbox",
+               "grid6_Two_hands/2_gaming_monitor", "grid3_Rotate/1_air_fryer", "grid1_Translate/2_display_freezer", "grid5_Hinge/2_safe",
+               "grid2_Rotate/2_bicycle_crankset", "grid4_Press/2_washing_machine_all_the_way_in", "grid3_Rotate/4_wall_safe", "grid6_Two_hands/4_camera_lens"].map((k) => D + k) },
+      { head: "Parts that slide.", sub: "Drawers, lids, handles and faders.", prefix: D + "grid1_" },
+      { head: "Parts that turn.", sub: "Lamp arms, cranks, faucets and yokes.", prefix: D + "grid2_" },
+      { head: "Knobs and handles.", sub: "Dials, handwheels and window handles.", prefix: D + "grid3_" },
+      { head: "Buttons.", sub: "Pressed all the way in.", prefix: D + "grid4_" },
+      { head: "Doors and lids.", sub: "Swung open on their hinges.", prefix: D + "grid5_" },
+      { head: "Two hands.", sub: "One hand holds the object while the other moves the part.", prefix: D + "grid6_" },
     ];
-    datasetRoot.dataset.label = "Interaction type";
-    tabbed(datasetRoot, groups.map(([tab, prefix]) => {
-      const g = grid(4);
-      keys(prefix).forEach((k) => g.append(clip(k, { aspect: "960 / 504", label: CLIPS[k].instruction, instr: true })));
-      return { tab, body: g };
+    const DWELL = 9000; // ms per card
+
+    const viewport = el("div", "hl__viewport");
+    const track = el("div", "hl__track");
+    viewport.append(track);
+    const nodes = cards.map((c, i) => {
+      const card = el("article", "hl__card");
+      card.setAttribute("aria-roledescription", "slide");
+      card.setAttribute("aria-label", `${i + 1} of ${cards.length}`);
+      card.append(el("p", "hl__num", String(i + 1).padStart(2, "0")));
+      const h = el("h3", "hl__head");
+      h.innerHTML = `${c.head}<span class="hl__sub">${c.sub}</span>`;
+      card.append(h);
+      const stage = el("div", "hl__stage" + (c.mosaic ? " hl__stage--mosaic" : ""));
+      (c.keys || keys(c.prefix)).forEach((k) => {
+        const clipData = CLIPS[k];
+        if (!clipData) return;
+        const cell = el("figure", "hl__clip");
+        const v = document.createElement("video");
+        v.muted = true; v.loop = true; v.playsInline = true; v.setAttribute("playsinline", "");
+        v.preload = "none";
+        v.dataset.src = clipData.src;
+        v.dataset.poster = clipData.poster;
+        v.setAttribute("aria-label", clipData.instruction || clipData.label);
+        cell.append(v);
+        if (!c.mosaic && clipData.instruction) cell.append(el("figcaption", "hl__cap instr", clipData.instruction));
+        stage.append(cell);
+      });
+      card.append(stage);
+      track.append(card);
+      return card;
+    });
+
+    const controls = el("div", "hl__controls");
+    const btn = (cls, label, svg) => {
+      const b = el("button", "hl__btn " + cls);
+      b.type = "button";
+      b.setAttribute("aria-label", label);
+      b.innerHTML = svg;
+      return b;
+    };
+    const prev = btn("hl__prev", "Previous highlight", '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>');
+    const next = btn("hl__next", "Next highlight", '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>');
+    const pause = btn("hl__pause", "Pause", '<svg class="hl__icon-pause" viewBox="0 0 16 16" aria-hidden="true"><rect x="4" y="3" width="2.6" height="10" rx="1"/><rect x="9.4" y="3" width="2.6" height="10" rx="1"/></svg><svg class="hl__icon-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.2 13 8l-8 4.8Z"/></svg>');
+    const dots = el("div", "hl__dots");
+    const dotNodes = cards.map((c, i) => {
+      const d = el("button", "hl__dot");
+      d.type = "button";
+      d.setAttribute("aria-label", `Highlight ${i + 1}`);
+      d.append(el("i"));
+      d.addEventListener("click", () => go(i));
+      dots.append(d);
+      return d;
+    });
+    controls.append(prev, dots, next, pause);
+    hlRoot.append(viewport, controls);
+    hlRoot.style.setProperty("--hl-dwell", `${DWELL}ms`);
+
+    let cur = 0, paused = reduceMotion, onScreen = false;
+    const videosOf = (i) => nodes[i] ? [...nodes[i].querySelectorAll("video")] : [];
+    // Cards are as wide as the page's text column and line up with it; the neighbours show in the margins.
+    const layout = () => {
+      const w = hlRoot.clientWidth;
+      hlRoot.style.setProperty("--hl-w", `${w}px`);
+      const gap = parseFloat(getComputedStyle(track).columnGap) || 0;
+      const left = hlRoot.getBoundingClientRect().left - viewport.getBoundingClientRect().left;
+      track.style.transform = `translate3d(${(left - cur * (w + gap)).toFixed(1)}px, 0, 0)`;
+    };
+    const sync = () => {
+      nodes.forEach((n, i) => {
+        const on = i === cur;
+        n.classList.toggle("is-current", on);
+        n.setAttribute("aria-hidden", on ? "false" : "true");
+        // The current card and its neighbours get their posters; only the current card's clips load and play.
+        if (Math.abs(i - cur) <= 1) videosOf(i).forEach(showPoster);
+        videosOf(i).forEach((v) => {
+          if (on && onScreen) { load(v); if (!reduceMotion) v.play().catch(() => {}); }
+          else v.pause();
+        });
+      });
+      dotNodes.forEach((d, i) => {
+        d.classList.toggle("is-on", i === cur);
+        d.setAttribute("aria-current", i === cur ? "true" : "false");
+      });
+      hlRoot.classList.toggle("is-running", !paused && onScreen);
+    };
+    function go(i) {
+      cur = (i + cards.length) % cards.length;
+      layout();
+      sync();
+      // Restart the active dot's fill: the end of its animation advances the carousel.
+      const fill = dotNodes[cur].querySelector("i");
+      fill.style.animation = "none"; void fill.offsetWidth; fill.style.animation = "";
+    }
+    dotNodes.forEach((d) => d.querySelector("i").addEventListener("animationend", () => { if (!paused && onScreen) go(cur + 1); }));
+    prev.addEventListener("click", () => go(cur - 1));
+    next.addEventListener("click", () => go(cur + 1));
+    pause.addEventListener("click", () => {
+      paused = !paused;
+      pause.setAttribute("aria-label", paused ? "Play" : "Pause");
+      hlRoot.classList.toggle("is-paused", paused);
+      hlRoot.classList.toggle("is-running", !paused && onScreen);
+    });
+    if (paused) { hlRoot.classList.add("is-paused"); pause.setAttribute("aria-label", "Play"); }
+    // A neighbour peeking in at the side is a way to it.
+    let swiped = false;
+    nodes.forEach((n, i) => n.addEventListener("click", () => {
+      if (swiped) { swiped = false; return; } // the click that ends a swipe
+      if (i !== cur) go(i);
     }));
+    // Swipes and arrow keys.
+    let x0 = null;
+    viewport.addEventListener("pointerdown", (e) => { x0 = e.clientX; swiped = false; });
+    viewport.addEventListener("pointerup", (e) => {
+      if (x0 == null) return;
+      const dx = e.clientX - x0; x0 = null;
+      if (Math.abs(dx) > 48) { swiped = true; go(cur + (dx < 0 ? 1 : -1)); }
+    });
+    hlRoot.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowRight") { e.preventDefault(); go(cur + 1); }
+      if (e.key === "ArrowLeft") { e.preventDefault(); go(cur - 1); }
+    });
+    new IntersectionObserver((es) => { onScreen = es[0].isIntersecting; sync(); }, { threshold: 0.35 }).observe(viewport);
+    addEventListener("resize", layout);
+    if (document.fonts) document.fonts.ready.then(layout);
+    go(0);
   }
 
   // ---------------------------------------------------------------------------------------------------------------
@@ -295,19 +446,19 @@
   if (diverseRoot) {
     const tasks = [
       ["Bicycle crank", "3_diverse/task1_"],
-      ["Spinning top", "3_diverse/task2_", "The four tripod runs approach the top from the right, the left, the front and the back."],
+      ["Spinning top", "3_diverse/task2_"],
       ["Microscope", "3_diverse/task3_"],
       ["Tower fan", "3_diverse/task4_"],
     ];
     diverseRoot.dataset.label = "Task";
-    tabbed(diverseRoot, tasks.map(([tab, prefix, note]) => {
+    tabbed(diverseRoot, tasks.map(([tab, prefix]) => {
       const ks = keys(prefix);
       const g = grid(5);
       ks.forEach((k) => {
         const hand = k.endsWith("_left") ? "left hand" : "right hand";
         g.append(clip(k, { aspect: "1 / 1", label: CLIPS[k].label, text: hand }));
       });
-      return { tab, body: g, lede: lede(CLIPS[ks[0]].instruction, note) };
+      return { tab, body: g, lede: lede(CLIPS[ks[0]].instruction) };
     }));
   }
 
@@ -317,13 +468,13 @@
   const benchRoot = document.querySelector('[data-gallery="benchmark"]');
   if (benchRoot) {
     const tasks = [
-      ["Paper shredder", "4_benchmark/task1_", "Template search finds no grasp, the ablations fail, and Manicraft pulls the bin out."],
-      ["Floor lamp", "4_benchmark/task2_", "Without hand templates no plan is delivered, the other ablations barely move the leg, and Manicraft raises it fully."],
-      ["Food processor", "4_benchmark/task3_", "Template search stops short, two templates turn the dial backwards, and without motion planning it overshoots. Keypoints and Manicraft succeed."],
-      ["Lighter", "4_benchmark/task4_", "No method opens the small lid. This task is one of Manicraft's 17 failures."],
+      ["Paper shredder", "4_benchmark/task1_"],
+      ["Floor lamp", "4_benchmark/task2_"],
+      ["Food processor", "4_benchmark/task3_"],
+      ["Lighter", "4_benchmark/task4_"],
     ];
     benchRoot.dataset.label = "Task";
-    const tabs = tabbed(benchRoot, tasks.map(([tab, prefix, note]) => {
+    const tabs = tabbed(benchRoot, tasks.map(([tab, prefix]) => {
       const ks = keys(prefix);
       const order = [...ks.slice(1), ks[0]];
       const g = grid(3);
@@ -331,7 +482,7 @@
         const ours = k.endsWith("_Manicraft");
         g.append(clip(k, { aspect: "640 / 504", outcome: true, ours, label: ours ? "Manicraft (ours)" : CLIPS[k].label }));
       });
-      return { tab, body: g, lede: lede(CLIPS[ks[0]].instruction, note) };
+      return { tab, body: g, lede: lede(CLIPS[ks[0]].instruction) };
     }));
     benchRoot.append(replayButton("Replay this task together", () => {
       const p = tabs.panels.querySelector(".panel.is-active");
@@ -380,7 +531,7 @@
       // The successful attempt ends the row, as in the supplementary video; the full episode is not repeated here.
       const ks = keys(prefix).filter((k) => !k.includes("FULL_EPISODE"));
       const g = grid(3);
-      ks.forEach((k) => g.append(clip(k, { aspect: "4 / 3", outcome: true, sequence: true, text: CLIPS[k].note })));
+      ks.forEach((k) => g.append(clip(k, { aspect: "4 / 3", outcome: true, sequence: true })));
       return { tab, body: g, lede: lede(CLIPS[ks[0]].instruction) };
     }), (panel) => { if (started && !reduceMotion) runSequence(panel); });
     if (!reduceMotion) {
@@ -401,14 +552,8 @@
 
   const failRoot = document.querySelector('[data-gallery="failures"]');
   if (failRoot) {
-    const text = {
-      "6_failures/1_object_moves_glasses": "Swinging the temple, the hand tips the light glasses onto a lens and lifts them off the desk.",
-      "6_failures/2_thin_part_motherboard": "The fingers close over the thin M.2 cover, the thumb lands on the clip beside it, and the cover never moves.",
-      "6_failures/3_hand_blocked_drill_press": "The hand bottoms out on the table of the drill press, so the quill stops at 65% and sinks back.",
-      "6_failures/4_slides_back_lens_hood": "The lens hood extended fully in the program test, but in the full episode it slides back to the start.",
-    };
     const g = grid(2);
-    keys("6_failures/").forEach((k) => g.append(clip(k, { aspect: "1280 / 1008", big: true, text: text[k] })));
+    keys("6_failures/").forEach((k) => g.append(clip(k, { aspect: "1280 / 1008", big: true, text: CLIPS[k].instruction, textInstr: true })));
     failRoot.append(g);
   }
 
@@ -448,33 +593,6 @@
       }
       tbody.append(tr);
     }
-  }
-
-  // ---------------------------------------------------------------------------------------------------------------
-  // Progress chart for the "simulate" tool: two attempts on the sewing box, from the recorded progress.
-
-  const chart = document.getElementById("progress-chart");
-  const a = CLIPS["5_attempts/3_sewing_box/2_screening_QUADPOD"];
-  const b = CLIPS["5_attempts/3_sewing_box/3_test_SUPPORTING_HAND"];
-  if (chart && a && b && a.series && b.series) {
-    const W = 600, H = 300, L = 52, R = 12, T = 20, B = 44;
-    const tmax = Math.max(a.series.at(-1)[0], b.series.at(-1)[0]);
-    const x = (t) => L + (t / tmax) * (W - L - R);
-    const y = (p) => T + (1 - Math.max(0, Math.min(p, 1.05)) / 1.05) * (H - T - B);
-    const path = (s) => s.map(([t, p], i) => `${i ? "L" : "M"}${x(t).toFixed(1)} ${y(p).toFixed(1)}`).join("");
-    const ticks = [0, 0.5, 0.9, 1].map((p) =>
-      `<line x1="${L}" x2="${W - R}" y1="${y(p)}" y2="${y(p)}" stroke="${p === 0.9 ? "#4a5468" : "#222836"}" ${p === 0.9 ? 'stroke-dasharray="5 5"' : ""}/>` +
-      `<text x="${L - 10}" y="${y(p) + 5}" text-anchor="end">${p * 100}%</text>`).join("");
-    const end = (s) => s.at(-1);
-    chart.innerHTML = `
-      <svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">
-        ${ticks}
-        <path d="${path(a.series)}" fill="none" stroke="#ff6b61" stroke-width="2.5" stroke-linejoin="round"/>
-        <path d="${path(b.series)}" fill="none" stroke="#45d17a" stroke-width="2.5" stroke-linejoin="round"/>
-        <text class="lbl" x="${W - R}" y="${y(1) - 10}" text-anchor="end" style="fill:#45d17a">With a supporting hand: ${pct(end(b.series)[1])}</text>
-        <text class="lbl" x="${W - R}" y="${y(end(a.series)[1]) + 24}" text-anchor="end" style="fill:#ff6b61">Quadpod alone, the box tips: ${pct(end(a.series)[1])}</text>
-        <text x="${L}" y="${H - 12}">Lid progress over the test, sewing box</text>
-      </svg>`;
   }
 
   // ---------------------------------------------------------------------------------------------------------------
