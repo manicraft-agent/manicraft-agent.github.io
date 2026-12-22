@@ -135,9 +135,9 @@
   // follows the scroll position, eased so that the steps of a mouse wheel glide rather than jump; scrolling back up
   // brings the teaser back.
   //
-  // The scroll stays the browser's own. Only when the page comes to rest part-way (the teaser half-blurred, or the
-  // title half scrolled away) does it drift gently on, once scrolling has stopped, and it gives way at once to any
-  // new input.
+  // The scroll stays the browser's own. Only when the page comes to rest with the teaser half-blurred does it drift
+  // gently on, once scrolling has stopped, and it gives way at once to any new input. Past the title it never moves
+  // by itself.
 
   const heroRoot = document.querySelector(".hero");
   const heroTrack = document.querySelector(".hero__track");
@@ -192,21 +192,14 @@
     heroBlock.addEventListener("focusin", () => {
       if (target < 1) scrollTo({ top: Math.ceil(span()), behavior: reduceMotion ? "auto" : "smooth" });
     });
-    // --- The drift. Three places count as a rest: the teaser (0), the title (from the end of the transition until
-    // the hero starts to leave) and the first section just below the top bar. Elsewhere in the hero, once scrolling
-    // has been still for a quarter of a second, the page drifts to one of them: on in the direction it was going,
-    // except that a scroll which started before the title and ran past it, in either direction, drifts back to the
-    // title. Any wheel, touch, key or click stops the drift where it is.
+    // --- The drift. When scrolling has been still for a quarter of a second with the page between the teaser and
+    // the title, it drifts to one of them: on in the direction it was going, except that a scroll which came up
+    // from below the title drifts back to the title. Any wheel, touch, key or click stops the drift where it is.
     if (!reduceMotion) {
-      const nav = document.querySelector(".nav");
       const root = document.documentElement;
       const places = () => {
         const top = Math.round(heroTrack.getBoundingClientRect().top + scrollY);
-        return {
-          title: top + Math.round(span()),
-          leave: top + heroTrack.offsetHeight - heroStage.offsetHeight,
-          below: Math.round(heroRoot.getBoundingClientRect().bottom + scrollY - (nav ? nav.offsetHeight : 0)),
-        };
+        return { title: top + Math.round(span()), leave: top + heroTrack.offsetHeight - heroStage.offsetHeight };
       };
       let drift = 0, idle = 0, rest = scrollY, lastY = scrollY, dir = 0, held = false;
       const stop = () => {
@@ -239,15 +232,9 @@
         clearTimeout(idle);
         idle = setTimeout(() => {
           if (drift || held) return;
-          const { title, leave, below } = places(), y = scrollY, from = rest;
+          const { title, leave } = places(), y = scrollY, from = rest;
           rest = y;
-          if (y > 2 && y < title - 2) {
-            // Between the teaser and the title.
-            driftTo(dir > 0 || from > leave + 2 ? title : 0);
-          } else if (y > leave + 2 && y < below - 2) {
-            // The title half scrolled away.
-            driftTo(dir < 0 || from < title - 2 ? leave : below);
-          }
+          if (y > 2 && y < title - 2) driftTo(dir > 0 || from > leave + 2 ? title : 0);
         }, 250);
       }, { passive: true });
     }
