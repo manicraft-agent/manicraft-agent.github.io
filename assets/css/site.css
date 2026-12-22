@@ -916,3 +916,23 @@ sup a:hover { color: var(--text); text-decoration: underline; }
 .about .stat { font-size: 1.2em; line-height: 1; }
 .section--about + .section--video { padding-top: clamp(48px, 5vw, 72px); }
 @media (max-width: 640px) { .about { font-size: 19px; } .about__key { font-size: 15px; } }
+
+/* Borderless boxes: no thin borders from the video down to the citation. Each border stays, transparent,
+   so nothing shifts; hover and the open or current item show as a slightly lighter fill instead. Kept on purpose:
+   the blue ring that marks Manicraft's own clip in the comparisons, the narration button over the video (it sits on
+   the picture), the table's rules and the charts' axes. */
+.hl__card, .hl__btn, .hl__dots, .stx__tab, .stx__panel,
+.chapters button, .tabs, .bibtex .code, .runbar__btn { border-color: transparent; }
+.hl__btn:hover, .stx__tab:hover, .chapters button:hover { border-color: transparent; background: var(--surface-2); }
+.stx__tab[aria-expanded="true"] { border-color: transparent; background: var(--surface-2); }
+.chapters button.is-on { border-color: transparent; background: var(--surface-2); }
+.chapters button.is-on .chapters__time { color: var(--blue); }
+/* The narrated video has no border either; the area behind it is lit very slightly, fading to the black page at
+   the section's edges, so the video's dark edges stand apart. */
+.supp__player { box-shadow: none; }
+.section--video { padding-bottom: 72px;
+  background: radial-gradient(70% 60% at 50% 48%, #11151d 0%, #07090d 55%, #000 85%); }
+.clip:not(.clip--ours) .clip__media { box-shadow: none; }
+.tab[aria-selected="true"] { box-shadow: 0 1px 2px rgba(0, 0, 0, .5); }
+.runbar__btn { background: var(--surface); }
+.runbar__btn:hover { border-color: transparent; background: var(--surface-2); }
