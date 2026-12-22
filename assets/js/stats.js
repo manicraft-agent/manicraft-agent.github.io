@@ -38,7 +38,7 @@
   // (e) Rotation per task in 10° bins from 0 to 180°, continuous joints stacked; 78 full turns lie off the axis.
   const ROT_REV = [67, 607, 1153, 1256, 1393, 998, 2005, 1391, 4194, 625, 394, 141, 63, 10, 6, 5, 4, 15];
   const ROT_CON = [0, 0, 0, 0, 0, 0, 0, 0, 2408, 0, 0, 0, 0, 0, 0, 0, 0, 0];
-  // (f) Prismatic travel in bins of a sixth of a decade, from 1 mm.
+  // (f) Prismatic translation in bins of a sixth of a decade, from 1 mm.
   const TRAVEL = [0, 2, 178, 1094, 367, 198, 193, 121, 154, 333, 342, 465, 1625, 419, 527, 294, 113, 38, 29, 7, 4];
   // (g) Mass against largest dimension: column, row and shade (0 to 1) of each cell; columns step 0.1409 decades of
   // size from 10^-1.5 m, rows 0.2615 decades of mass from 10^-2.2 kg.
@@ -231,7 +231,7 @@
   cJoints.append(jt, legend([["grasp", "grasp"], ["push", "push"], ["two", "two hands"]]));
 
   // (c) Hand templates, with the hand under each bar.
-  const cTpl = chart("st--tpl", "Manipulating-hand templates", "22 of the 38 templates are used; 15.9% of the episodes push instead of grasping.");
+  const cTpl = chart("st--tpl", "Manipulating-hand templates", "22 hand templates are used; 15.9% of the episodes push instead of grasping.");
   const tc = el("div", "tc");
   tc.setAttribute("role", "list");
   const tmax = TEMPLATES[0][1];
@@ -266,13 +266,13 @@
     notes: [{ text: "quarter turns", left: 50.6, bottom: 86 }, { text: "+78 full turns", left: 100, bottom: 8, align: "right" }],
   }), legend([["rev", "revolute"], ["con", "continuous"]]));
 
-  // (f) Travel of prismatic joints, on a log scale.
+  // (f) Translation of prismatic joints, on a log scale.
   const decades = TRAVEL.length / 6;
   const at = (v) => (100 * Math.log10(v)) / decades;
-  const cTravel = chart("st--travel", "Travel of prismatic joints", "Median 85 mm, from 1.9 mm to 2.8 m.");
+  const cTravel = chart("st--travel", "Translation of prismatic joints", "Median 85 mm, from 1.9 mm to 2.8 m.");
   cTravel.append(histogram({
     a: TRAVEL,
-    lab: (i) => `episodes travelling ${range(10 ** (i / 6), 10 ** ((i + 1) / 6), mm)}`,
+    lab: (i) => `episodes translating ${range(10 ** (i / 6), 10 ** ((i + 1) / 6), mm)}`,
     ticks: [[0, "1 mm"], [at(10), "1 cm"], [at(100), "10 cm"], [at(1000), "1 m"]],
     median: { at: at(85), label: "85 mm" },
     notes: [{ text: "button presses", left: at(10 ** 0.5), bottom: 71 }],
@@ -283,8 +283,9 @@
   const GROUPS = [
     { key: "objects", label: "Objects", big: "240", sub: "object categories", charts: [cSuper, cHeat] },
     { key: "tasks", label: "Tasks", big: "13,727", sub: "distinct instructions", charts: [cVerbs, cJoints] },
-    { key: "hands", label: "Hands", big: "22 of 38", sub: "hand templates used", charts: [cTpl] },
-    { key: "motion", label: "Motion", big: "69°, 85 mm", sub: "median rotation and travel", charts: [cRot, cTravel] },
+    { key: "hands", label: "Hands", big: "22", sub: "hand templates used", charts: [cTpl] },
+    // Two numbers, each over its own label, so it is clear which is which.
+    { key: "motion", label: "Median motion", pair: [["69°", "rotation"], ["85 mm", "translation"]], charts: [cRot, cTravel] },
   ];
   const chev = '<svg class="stx__chev" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   const tabs = el("div", "stx__tabs");
@@ -299,7 +300,16 @@
     b.id = `stx-tab-${g.key}`;
     b.setAttribute("aria-expanded", "false");
     b.setAttribute("aria-controls", `stx-${g.key}`);
-    b.append(el("span", "stx__label", g.label), el("span", "stx__big", g.big), el("span", "stx__sub", g.sub));
+    b.append(el("span", "stx__label", g.label));
+    if (g.pair) {
+      const pair = el("span", "stx__pair");
+      g.pair.forEach(([big, sub]) => {
+        const one = el("span", "stx__one");
+        one.append(el("span", "stx__big", big), el("span", "stx__sub", sub));
+        pair.append(one);
+      });
+      b.append(pair);
+    } else b.append(el("span", "stx__big", g.big), el("span", "stx__sub", g.sub));
     b.insertAdjacentHTML("beforeend", chev);
     b.addEventListener("click", () => toggle(i));
     const p = el("div", `stx__panel${g.charts.length === 1 ? " stx__panel--one" : ""}`);

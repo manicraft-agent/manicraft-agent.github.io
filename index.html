@@ -17,8 +17,10 @@
   <meta name="twitter:card" content="summary_large_image">
   <meta name="theme-color" content="#000000">
   <link rel="preload" as="font" type="font/woff2" href="assets/fonts/inter-latin.woff2" crossorigin>
-  <link rel="preload" as="image" href="assets/media/1_intro/showroom_bg.jpg" fetchpriority="high">
-  <link rel="stylesheet" href="assets/css/site.css?v=7ad39a35">
+  <link rel="preload" as="image" href="assets/media/1_intro/showroom_first.jpg" fetchpriority="high">
+  <!-- With scripts on, the opening starts on the teaser alone (assets/css/site.css, "Hero"). -->
+  <script>document.documentElement.classList.add("js");</script>
+  <link rel="stylesheet" href="assets/css/site.css?v=fdd82043">
 </head>
 <body>
 
@@ -29,14 +31,15 @@
   </div>
 </nav>
 
-<!-- Hero: one screen, the title over the teaser, which plays blurred and darkened behind it. Being blurred, it uses
-     half-width copies (showroom_bg.*); the full-size frame stays the link preview (og:image). -->
+<!-- Hero: the teaser first, full screen and sharp. Scrolling blurs and darkens it and brings the title in over it;
+     scrolling back up reverses this (assets/js/site.js). -->
 <header class="hero" id="top">
   <div class="hero__track">
     <div class="hero__sticky">
-      <video class="hero__video" src="assets/media/1_intro/showroom_bg.mp4" poster="assets/media/1_intro/showroom_bg.jpg"
+      <video class="hero__video" src="assets/media/1_intro/showroom.mp4" poster="assets/media/1_intro/showroom_first.jpg"
              muted loop playsinline preload="auto" data-hero aria-label="Sixteen episodes from Manicraft-20K in one scene"></video>
       <div class="hero__veil" aria-hidden="true"></div>
+      <div class="hero__cue" data-hero-cue aria-hidden="true"><span>Scroll</span><svg viewBox="0 0 16 16"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
     </div>
     <div class="hero__content" data-hero-block>
       <div class="wrap hero__text">
@@ -47,15 +50,14 @@
           <li><a href="https://gulvarol.github.io/">Gül Varol</a><sup>1&dagger;</sup></li>
         </ul>
         <ul class="affiliations">
-          <li><sup>1</sup>LIGM, CNRS, UGE, ENPC, Institut Polytechnique de Paris</li>
+          <li><sup>1</sup>LIGM, ENPC, IP Paris, UGE, CNRS</li>
           <li><sup>2</sup>University of Cambridge</li>
         </ul>
         <p class="hero__note"><sup>&dagger;</sup>Equal advising</p>
         <div class="actions">
-          <a class="button button--icon is-pending" data-link="pdf" aria-disabled="true"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 2.75h7.25l4.75 4.75v13.75h-12z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M13.5 2.75V7.75h5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><text x="12.5" y="17.6" text-anchor="middle" font-size="5.6" font-weight="700" font-family="Inter, Arial, sans-serif" fill="currentColor">PDF</text></svg><span>PDF</span></a>
           <a class="button button--icon is-pending" data-link="arxiv" aria-disabled="true"><svg class="icon icon--arxiv" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.8423 0a1.0037 1.0037 0 0 0-.922.6078c-.1536.3687-.0438.6275.2938 1.1113l6.9185 8.3597-1.0223 1.1058a1.0393 1.0393 0 0 0 .003 1.4229l1.2292 1.3135-5.4391 6.4444c-.2803.299-.4538.823-.2971 1.1986a1.0253 1.0253 0 0 0 .9585.635.9133.9133 0 0 0 .6891-.3405l5.783-6.126 7.4902 8.0051a.8527.8527 0 0 0 .6835.2597.9575.9575 0 0 0 .8777-.6138c.1577-.377-.017-.7502-.306-1.1407l-7.0518-8.3418 1.0632-1.13a.9626.9626 0 0 0 .0089-1.3165L4.6336.4639s-.3733-.4535-.768-.463zm0 .272h.0166c.2179.0052.4874.2715.5644.3639l.005.006.0052.0055 10.169 10.9905a.6915.6915 0 0 1-.0072.945l-1.0666 1.133-1.4982-1.7724-8.5994-10.39c-.3286-.472-.352-.6183-.2592-.841a.7307.7307 0 0 1 .6704-.4401Zm14.341 1.5701a.877.877 0 0 0-.6554.2418l-5.6962 6.1584 1.6944 1.8319 5.3089-6.5138c.3251-.4335.479-.6603.3247-1.0292a1.1205 1.1205 0 0 0-.9763-.689zm-7.6557 12.2823 1.3186 1.4135-5.7864 6.1295a.6494.6494 0 0 1-.4959.26.7516.7516 0 0 1-.706-.4669c-.1119-.2682.0359-.6864.2442-.9083l.0051-.0055.0047-.0055z"/></svg><span>arXiv</span></a>
-          <a class="button button--icon is-pending" data-link="code" aria-disabled="true"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg><span>Code and data</span></a>
           <a class="button button--icon" href="#video"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg><span>Video</span></a>
+          <a class="button button--icon is-pending" data-link="code" aria-disabled="true"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg><span>Code and data <span class="button__soon">(coming soon)</span></span></a>
         </div>
       </div>
     </div>
@@ -76,10 +78,12 @@
   </div>
 </section>
 
-<!-- The supplementary video (6 min). Nothing downloads until it is played; the chapters seek to its sections. -->
+<!-- The supplementary video (6 min). Nothing downloads until it is played; each chapter button jumps to the first
+     results of its section, past the section's title slide. -->
 <section class="section section--video" id="video" aria-label="Supplementary video">
   <div class="wrap">
     <figure class="supp">
+      <p class="supp__meta"><svg class="supp__meta-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.6" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 7.4V12l3.2 2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>6-minute video with narration</p>
       <div class="supp__player">
         <video data-supp controls muted playsinline preload="none" poster="assets/media/video/poster.jpg"
                aria-label="Supplementary video, 6 minutes">
@@ -93,11 +97,11 @@
         </button>
       </div>
       <div class="chapters" role="group" aria-label="Chapters of the video">
-        <button type="button" data-t="36"><span class="chapters__time">0:36</span><span class="brand"><span class="brand__name">Manicraft</span><span class="brand__k">-20K</span></span></button>
-        <button type="button" data-t="161"><span class="chapters__time">2:41</span>Diverse episodes</button>
-        <button type="button" data-t="201"><span class="chapters__time">3:21</span>Benchmark comparisons</button>
-        <button type="button" data-t="255"><span class="chapters__time">4:15</span>Intermediate attempts</button>
-        <button type="button" data-t="316"><span class="chapters__time">5:16</span>Failure cases</button>
+        <button type="button" data-t="46.55" data-from="36.1"><span class="chapters__time">0:46</span><span class="brand"><span class="brand__name">Manicraft</span><span class="brand__k">-20K</span></span></button>
+        <button type="button" data-t="167.6" data-from="161.3"><span class="chapters__time">2:47</span>Diverse episodes</button>
+        <button type="button" data-t="213.62" data-from="201.4"><span class="chapters__time">3:33</span>Benchmark comparisons</button>
+        <button type="button" data-t="263.05" data-from="255.9"><span class="chapters__time">4:23</span>Intermediate attempts</button>
+        <button type="button" data-t="319.7" data-from="316.8"><span class="chapters__time">5:19</span>Failure cases</button>
       </div>
     </figure>
   </div>
@@ -310,8 +314,8 @@
 </main>
 
 <script src="assets/js/clips.js?v=873df5c2"></script>
-<script src="assets/js/site.js?v=c64a245b"></script>
-<script src="assets/js/stats.js?v=9e19981e"></script>
+<script src="assets/js/site.js?v=be88f7b2"></script>
+<script src="assets/js/stats.js?v=c7203f8e"></script>
 <script src="assets/js/loop.js?v=cadea03a"></script>
 </body>
 </html>

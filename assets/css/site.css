@@ -156,6 +156,7 @@ sup { font-size: .68em; line-height: 0; margin-left: 1px; }
 .button--primary:hover { background: #d9dee8; border-color: #d9dee8; }
 .button.is-pending { color: var(--text-3); background: transparent; border-color: var(--line); cursor: default; }
 .button--small { height: 40px; padding: 0 20px; font-size: 15px; }
+.button__soon { font-size: .9em; font-weight: 400; color: var(--text-3); }
 
 .hero__media { margin: clamp(56px, 7vw, 96px) 0 0; }
 /* The render's dark studio background fades into the page at the top and bottom edges. */
@@ -419,19 +420,34 @@ main { padding-bottom: 160px; }
 .sysfig [data-node="sim"]:not(.has-run) [data-chart] { opacity: 0; }
 
 /* ---------------------------------------------------------------------------------------------------------------
-   Hero: one screen, the title over the teaser, which plays blurred and darkened behind it. */
+   Hero: the teaser first, sharp and full screen; over the first 60% of a screen of scrolling it blurs and darkens
+   and the title block comes in over it, line by line; after a short pause the whole hero scrolls away. The script
+   sets --p on the hero, from 0 (teaser sharp) to 1 (blurred and dark), and fades the title's lines in; without
+   scripts --p stays at 1 and the title shows. */
 .hero { padding-top: 0; }
 .hero__track { position: relative; height: 300vh; height: 300svh; }
 .hero__sticky { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; background: #000; }
 .hero__video {
   position: absolute; inset: 0; width: 100%; height: 100%; aspect-ratio: auto; object-fit: cover;
   -webkit-mask-image: none; mask-image: none;
-  filter: blur(8px); transform: scale(1.045);
+  filter: blur(calc(var(--p, 1) * 8px)); transform: scale(calc(1 + var(--p, 1) * .045));
 }
-.hero__veil { position: absolute; inset: 0; background: #000; opacity: .7; pointer-events: none; }
+.hero__veil { position: absolute; inset: 0; background: #000; opacity: calc(var(--p, 1) * .7); pointer-events: none; }
+.js .hero { --p: 0; }
+.js .hero__content { opacity: 0; pointer-events: none; }
+/* A cue at the bottom of the first screen; it fades as the title comes in. */
+.hero__cue {
+  position: absolute; left: 50%; bottom: clamp(22px, 4svh, 40px); z-index: 2; transform: translateX(-50%);
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  font-size: 14px; letter-spacing: .08em; text-transform: uppercase; color: var(--text-2); pointer-events: none;
+}
+.hero__cue svg { width: 18px; height: 18px; animation: cue-bob 2.2s var(--ease) infinite; }
+@keyframes cue-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(5px); } }
+html:not(.js) .hero__cue { display: none; }
+@media (prefers-reduced-motion: reduce) { .hero__cue svg { animation: none; } }
 .hero__content {
   position: absolute; left: 0; right: 0; top: 100vh; top: 100svh; height: 100vh; height: 100svh;
-  display: flex; align-items: center; justify-content: center; will-change: opacity, filter, transform;
+  display: flex; align-items: center; justify-content: center;
 }
 .hero__content .hero__text { padding-top: 56px; }
 @media (max-aspect-ratio: 4/3) { .hero__video { object-fit: contain; } }
@@ -440,10 +456,11 @@ main { padding-bottom: 160px; }
 /* The hero starts under the floating navigation, so it fills the screen exactly. */
 .hero { margin-top: -57px; }
 
-/* The title block lies over the teaser. */
-.hero__track { height: 100vh; height: 100svh; }
+/* The title block lies over the teaser; both stay in place while the title comes in and for a short pause after it
+   (the extra 75% of a screen in the track), then scroll away together. */
+.hero__track { height: 175vh; height: 175svh; }
 .hero__content {
-  position: relative; top: 0; z-index: 1;
+  position: sticky; top: 0; z-index: 1;
   height: 100vh; height: 100svh; margin-top: -100vh; margin-top: -100svh;
 }
 
@@ -477,7 +494,7 @@ main { padding-bottom: 160px; }
 @media (max-aspect-ratio: 4/3) {
   .hero__video {
     inset: auto 0; top: 50%; height: auto; aspect-ratio: 1920 / 882; object-fit: cover;
-    transform: translateY(-50%) scale(1.045);
+    transform: translateY(-50%) scale(calc(1 + var(--p, 1) * .045));
     -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 22%, #000 78%, transparent 100%);
     mask-image: linear-gradient(to bottom, transparent 0, #000 22%, #000 78%, transparent 100%);
   }
@@ -579,6 +596,12 @@ sup a:hover { color: var(--text); text-decoration: underline; }
    The supplementary video, right after the hero, with its chapters. */
 .section--video { padding-top: clamp(64px, 7vw, 104px); }
 .supp { margin: 0; }
+/* What the video is, over the player's top-right corner. */
+.supp__meta {
+  display: flex; align-items: center; justify-content: flex-end; gap: 8px; margin: 0 0 12px;
+  font-size: 15px; line-height: 1.3; color: var(--text-2);
+}
+.supp__meta-icon { width: 18px; height: 18px; flex: none; color: var(--text-3); }
 .supp__player { border-radius: var(--radius); overflow: hidden; background: #000; aspect-ratio: 16 / 9;
                 box-shadow: 0 0 0 1px var(--line); }
 .supp__player video { display: block; width: 100%; height: 100%; }
@@ -706,15 +729,17 @@ sup a:hover { color: var(--text); text-decoration: underline; }
 .stx__tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 20px; }
 .stx__tab {
   position: relative; display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-start;
-  padding: 18px 44px 18px 20px; text-align: left; font: inherit; color: var(--text);
+  padding: 18px 20px; text-align: left; font: inherit; color: var(--text);
   background: var(--surface); border: 1px solid var(--line); border-radius: 16px; cursor: pointer;
   transition: border-color .2s var(--ease);
 }
 .stx__tab:hover { border-color: var(--line-strong); }
 .stx__tab[aria-expanded="true"] { border-color: var(--blue); }
-.stx__label { display: block; font-size: 14px; line-height: 1; color: var(--text-3); }
+.stx__label { display: block; padding-right: 28px; font-size: 14px; line-height: 1; color: var(--text-3); }
 .stx__big { display: block; margin-top: 12px; font-size: 30px; line-height: 1.1; font-weight: 600; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .stx__sub { display: block; margin-top: 6px; font-size: 15px; line-height: 1.35; color: var(--text-2); }
+/* Two numbers side by side, each over its own word (stacked if the tab is too narrow for both). */
+.stx__pair { display: flex; flex-wrap: wrap; gap: 0 22px; }
 .stx__chev { position: absolute; top: 15px; right: 16px; width: 18px; height: 18px; color: var(--text-3); transition: transform .3s var(--ease), color .2s var(--ease); }
 .stx__tab:hover .stx__chev { color: var(--text); }
 .stx__tab[aria-expanded="true"] .stx__chev { transform: rotate(180deg); color: var(--blue); }
@@ -848,7 +873,10 @@ sup a:hover { color: var(--text); text-decoration: underline; }
 @media (max-width: 640px) {
   .stats { margin-top: 64px; }
   .stx__tabs { gap: 10px; }
-  .stx__tab { padding: 14px 34px 14px 14px; border-radius: 14px; }
+  .stx__tab { padding: 14px; border-radius: 14px; }
+  .stx__label { padding-right: 22px; }
+  .stx__pair { column-gap: 8px; }
+  .stx__pair .stx__big { font-size: 22px; }
   .stx__chev { top: 11px; right: 10px; }
   .stx__big { margin-top: 10px; font-size: 24px; }
   .stx__sub { font-size: 14px; }

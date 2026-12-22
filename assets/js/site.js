@@ -4,7 +4,7 @@
   "use strict";
 
   // Links that are not public yet stay greyed out. Fill these in when they exist.
-  const LINKS = { pdf: "", arxiv: "", code: "", video: "" };
+  const LINKS = { arxiv: "", code: "", video: "" };
 
   const CLIPS = window.CLIPS || {};
 
@@ -69,13 +69,16 @@
     }, { rootMargin: "-56px 0px 0px 0px" }).observe(document.querySelector(".hero"));
   }
 
+  // A button may say "(coming soon)" on it; that goes once its link is filled in.
   document.querySelectorAll("[data-link]").forEach((a) => {
     const url = LINKS[a.dataset.link];
+    const soon = a.querySelector(".button__soon");
     if (url) {
       a.href = url;
       a.classList.remove("is-pending");
       a.removeAttribute("aria-disabled");
-    } else {
+      if (soon) soon.remove();
+    } else if (!soon) {
       a.append(el("span", "visually-hidden", " (link coming soon)"));
     }
   });
@@ -121,13 +124,77 @@
     }
   }, { threshold: 0.2 });
 
-  // The hero's teaser is a blurred background: it plays while on screen, or stays on its first frame if the visitor
-  // prefers reduced motion.
+  // The hero's teaser plays while on screen, or stays on its first frame if the visitor prefers reduced motion.
   const hero = document.querySelector("[data-hero]");
   if (hero && !reduceMotion) watcher.observe(hero);
 
   // ---------------------------------------------------------------------------------------------------------------
-  // The supplementary video: chapters seek and play; the chapter being watched is marked.
+  // Hero: the page opens on the teaser alone. Scrolling first blurs and darkens the teaser (--p, read by the
+  // stylesheet), then brings the title block in over it one line after another: the title, the authors, the
+  // affiliations, the buttons. The block holds still for a moment, then the hero scrolls away as usual. All of it
+  // follows the scroll position, eased so that the steps of a mouse wheel glide rather than jump; scrolling back up
+  // brings the teaser back.
+
+  const heroRoot = document.querySelector(".hero");
+  const heroTrack = document.querySelector(".hero__track");
+  const heroBlock = document.querySelector("[data-hero-block]");
+  const heroCue = document.querySelector("[data-hero-cue]");
+  if (heroRoot && heroTrack && heroBlock) {
+    const heroStage = heroTrack.querySelector(".hero__sticky");
+    // The transition takes the first 80% of the distance the hero stays pinned; the rest is the pause.
+    const span = () => Math.max(1, (heroTrack.offsetHeight - heroStage.offsetHeight) * 0.8);
+    const clamp = (x) => Math.min(1, Math.max(0, x));
+    const inOut = (x) => x * x * (3 - 2 * x);
+    const out = (x) => 1 - (1 - x) ** 3;
+    const seg = (x, a, b) => clamp((x - a) / (b - a));
+    // Each line of the title block and the part of the transition in which it comes in: it fades in as it rises.
+    // (No blur on the text: a CSS blur on moving text can leave a stray coloured line at the layer's edge.)
+    const lines = [
+      [".hero__title", 0.28, 0.72],
+      [".authors", 0.38, 0.8],
+      [".affiliations", 0.46, 0.86],
+      [".hero__note", 0.46, 0.86],
+      [".actions", 0.54, 0.94],
+    ].map(([sel, a, b]) => [heroBlock.querySelector(sel), a, b]).filter(([n]) => n);
+    heroBlock.style.opacity = "1";
+    const paint = (x) => {
+      heroRoot.style.setProperty("--p", inOut(seg(x, 0, 0.6)).toFixed(3));
+      for (const [n, a, b] of lines) {
+        const k = out(seg(x, a, b));
+        n.style.opacity = k.toFixed(3);
+        n.style.transform = reduceMotion || k > 0.999 ? "" : `translateY(${((1 - k) * 22).toFixed(1)}px)`;
+      }
+      heroBlock.style.pointerEvents = x > 0.7 ? "auto" : "none";
+      if (heroCue) heroCue.style.opacity = (1 - seg(x, 0, 0.18)).toFixed(3);
+    };
+    // target: where the scroll position says the transition is; shown: where it is drawn, easing toward target
+    // (a time constant of about 90 ms).
+    let target = 0, shown = 0, last = 0, raf = 0;
+    const read = () => { target = clamp(-heroTrack.getBoundingClientRect().top / span()); };
+    const tick = (t) => {
+      const dt = last ? Math.min(64, t - last) : 16;
+      last = t;
+      shown = reduceMotion ? target : shown + (target - shown) * (1 - Math.exp(-dt / 90));
+      if (Math.abs(target - shown) < 0.0015) shown = target;
+      paint(shown);
+      if (shown !== target) raf = requestAnimationFrame(tick);
+      else { raf = 0; last = 0; }
+    };
+    const kick = () => { read(); if (!raf) raf = requestAnimationFrame(tick); };
+    addEventListener("scroll", kick, { passive: true });
+    addEventListener("resize", kick);
+    // Tabbing to the title's links before it has come in scrolls it into place.
+    heroBlock.addEventListener("focusin", () => {
+      if (target < 1) scrollTo({ top: Math.ceil(span()), behavior: reduceMotion ? "auto" : "smooth" });
+    });
+    // On load (or a reload part-way down) the block is drawn where the page is, without easing.
+    read(); shown = target; paint(shown);
+  }
+
+  // ---------------------------------------------------------------------------------------------------------------
+  // The supplementary video: each chapter jumps to the first results of its section and plays; the chapter being
+  // watched is marked. The video's index (0.4 MB) is fetched as soon as the visitor points at or touches the player or
+  // the chapters, so the first jump does not wait for it.
 
   const supp = document.querySelector("[data-supp]");
   const chapters = [...document.querySelectorAll(".chapters [data-t]")];
@@ -136,13 +203,20 @@
       const t = Number(b.dataset.t);
       const go = () => { supp.currentTime = t; supp.play().catch(() => {}); };
       if (supp.readyState >= 1) go();
-      else { supp.preload = "metadata"; supp.addEventListener("loadedmetadata", go, { once: true }); supp.load(); }
+      else {
+        supp.addEventListener("loadedmetadata", go, { once: true });
+        // Already being fetched (the visitor pointed at the player first): wait for it rather than start again.
+        if (supp.networkState !== HTMLMediaElement.NETWORK_LOADING) { supp.preload = "metadata"; supp.load(); }
+      }
     }));
     const mark = () => {
       let on = -1;
-      chapters.forEach((b, i) => { if (supp.currentTime >= Number(b.dataset.t) - 0.25) on = i; });
+      chapters.forEach((b, i) => { if (supp.currentTime >= Number(b.dataset.from || b.dataset.t) - 0.25) on = i; });
       chapters.forEach((b, i) => b.classList.toggle("is-on", i === on));
     };
+    const warm = () => { if (supp.preload === "none") supp.preload = "metadata"; };
+    const fig = supp.closest(".supp");
+    ["pointerenter", "touchstart", "focusin"].forEach((t) => fig.addEventListener(t, warm, { once: true, passive: true }));
     supp.addEventListener("timeupdate", mark);
     supp.addEventListener("seeked", mark);
   }
