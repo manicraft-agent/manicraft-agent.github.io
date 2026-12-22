@@ -459,8 +459,8 @@ html:not(.js) .hero__cue { display: none; }
 .hero { margin-top: -57px; }
 
 /* The title block lies over the teaser; both stay in place while the title comes in and for a short pause after it
-   (the extra 75% of a screen in the track), then scroll away together. */
-.hero__track { height: 175vh; height: 175svh; }
+   (the extra 90% of a screen in the track: 60% for the title to come in, 30% held), then scroll away together. */
+.hero__track { height: 190vh; height: 190svh; }
 .hero__content {
   position: sticky; top: 0; z-index: 1;
   height: 100vh; height: 100svh; margin-top: -100vh; margin-top: -100svh;

@@ -134,6 +134,10 @@
   // affiliations, the buttons. The block holds still for a moment, then the hero scrolls away as usual. All of it
   // follows the scroll position, eased so that the steps of a mouse wheel glide rather than jump; scrolling back up
   // brings the teaser back.
+  //
+  // The scroll stays the browser's own. Only when the page comes to rest part-way (the teaser half-blurred, or the
+  // title half scrolled away) does it drift gently on, once scrolling has stopped, and it gives way at once to any
+  // new input.
 
   const heroRoot = document.querySelector(".hero");
   const heroTrack = document.querySelector(".hero__track");
@@ -141,8 +145,9 @@
   const heroCue = document.querySelector("[data-hero-cue]");
   if (heroRoot && heroTrack && heroBlock) {
     const heroStage = heroTrack.querySelector(".hero__sticky");
-    // The transition takes the first 80% of the distance the hero stays pinned; the rest is the pause.
-    const span = () => Math.max(1, (heroTrack.offsetHeight - heroStage.offsetHeight) * 0.8);
+    // The transition takes 60% of a screen's height of scrolling; the hero then holds the title for the rest of the
+    // distance it stays pinned (30% of a screen), so a fast flick more often stops on the title.
+    const span = () => Math.max(1, Math.min(heroTrack.offsetHeight - heroStage.offsetHeight, heroStage.offsetHeight * 0.6));
     const clamp = (x) => Math.min(1, Math.max(0, x));
     const inOut = (x) => x * x * (3 - 2 * x);
     const out = (x) => 1 - (1 - x) ** 3;
@@ -187,6 +192,66 @@
     heroBlock.addEventListener("focusin", () => {
       if (target < 1) scrollTo({ top: Math.ceil(span()), behavior: reduceMotion ? "auto" : "smooth" });
     });
+    // --- The drift. Three places count as a rest: the teaser (0), the title (from the end of the transition until
+    // the hero starts to leave) and the first section just below the top bar. Elsewhere in the hero, once scrolling
+    // has been still for a quarter of a second, the page drifts to one of them: on in the direction it was going,
+    // except that a scroll which started before the title and ran past it, in either direction, drifts back to the
+    // title. Any wheel, touch, key or click stops the drift where it is.
+    if (!reduceMotion) {
+      const nav = document.querySelector(".nav");
+      const root = document.documentElement;
+      const places = () => {
+        const top = Math.round(heroTrack.getBoundingClientRect().top + scrollY);
+        return {
+          title: top + Math.round(span()),
+          leave: top + heroTrack.offsetHeight - heroStage.offsetHeight,
+          below: Math.round(heroRoot.getBoundingClientRect().bottom + scrollY - (nav ? nav.offsetHeight : 0)),
+        };
+      };
+      let drift = 0, idle = 0, rest = scrollY, lastY = scrollY, dir = 0, held = false;
+      const stop = () => {
+        if (!drift) return;
+        cancelAnimationFrame(drift); drift = 0; root.style.scrollBehavior = ""; rest = scrollY;
+      };
+      const driftTo = (to) => {
+        const from = scrollY, d = to - from;
+        rest = to;
+        if (Math.abs(d) < 1) return;
+        const dur = Math.min(1000, 550 + Math.abs(d) * 0.5), t0 = performance.now();
+        root.style.scrollBehavior = "auto";
+        const frame = (t) => {
+          const k = Math.min(1, (t - t0) / dur);
+          scrollTo(0, from + d * (1 - Math.cos(Math.PI * k)) / 2);
+          if (k < 1) drift = requestAnimationFrame(frame);
+          else { drift = 0; root.style.scrollBehavior = ""; }
+        };
+        drift = requestAnimationFrame(frame);
+      };
+      for (const type of ["wheel", "touchstart", "keydown", "mousedown"]) addEventListener(type, stop, { passive: true });
+      addEventListener("pointerdown", () => { held = true; }, true);
+      addEventListener("pointerup", () => { held = false; }, true);
+      addEventListener("pointercancel", () => { held = false; }, true);
+      addEventListener("scroll", () => {
+        const y = scrollY;
+        if (drift) { lastY = y; return; }
+        if (y !== lastY) dir = Math.sign(y - lastY);
+        lastY = y;
+        clearTimeout(idle);
+        idle = setTimeout(() => {
+          if (drift || held) return;
+          const { title, leave, below } = places(), y = scrollY, from = rest;
+          rest = y;
+          if (y > 2 && y < title - 2) {
+            // Between the teaser and the title.
+            driftTo(dir > 0 || from > leave + 2 ? title : 0);
+          } else if (y > leave + 2 && y < below - 2) {
+            // The title half scrolled away.
+            driftTo(dir < 0 || from < title - 2 ? leave : below);
+          }
+        }, 250);
+      }, { passive: true });
+    }
+
     // On load (or a reload part-way down) the block is drawn where the page is, without easing.
     read(); shown = target; paint(shown);
   }
