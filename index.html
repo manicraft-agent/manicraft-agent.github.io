@@ -36,8 +36,19 @@
 <header class="hero" id="top">
   <div class="hero__track">
     <div class="hero__sticky">
-      <video class="hero__video" src="assets/media/1_intro/showroom.mp4" poster="assets/media/1_intro/showroom_first.jpg"
+      <video class="hero__video" poster="assets/media/1_intro/showroom_first.jpg"
              muted loop playsinline preload="auto" data-hero aria-label="Sixteen episodes from Manicraft-20K in one scene"></video>
+      <script>
+        // The teaser comes in two widths. Screens that would stretch the 1920-pixel copy by more than a quarter (large
+        // or high-density ones) get the 3840-pixel copy; phones and visitors who save data get the 1920 one. The video
+        // fills the screen when it is wider than 4:3 and spans its width otherwise (assets/css/site.css).
+        (function (v) {
+          var w = innerWidth, h = innerHeight, across = w / h > 4 / 3 ? Math.max(w, h * 1920 / 882) : w;
+          var big = across * (devicePixelRatio || 1) > 2400 && Math.min(screen.width, screen.height) > 500 &&
+            !(navigator.connection && navigator.connection.saveData);
+          v.src = "assets/media/1_intro/showroom" + (big ? "_3840" : "") + ".mp4";
+        })(document.querySelector("[data-hero]"));
+      </script>
       <div class="hero__veil" aria-hidden="true"></div>
       <div class="hero__cue" data-hero-cue aria-hidden="true"><span>Scroll</span><svg viewBox="0 0 16 16"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
     </div>

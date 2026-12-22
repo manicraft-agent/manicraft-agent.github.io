@@ -3,8 +3,11 @@
 Reads the v9.1 dark clip package and its index.csv, writes H.264 MP4s (no audio, fast start) and a JPEG still for
 each clip under assets/media/, and writes assets/js/clips.js with each clip's instruction, label and outcome.
 
-Usage: python3 tools/prepare_media.py <clips folder> [--force]
+Usage: python3 tools/prepare_media.py <clips folder> [--teaser=<file>] [--force]
   <clips folder> is the dark clip package of the supplementary video (the folder that holds index.csv).
+  --teaser=<file> is the hero teaser rendered at 3840x1764. It replaces the package's 1_intro/showroom.mp4, and a
+  3840-wide copy is written as well, for screens that would stretch the 1920-wide one.
+A file is rebuilt when it is missing, when its source is newer, or with --force.
 """
 import csv
 import json
@@ -19,6 +22,7 @@ if len(ARGS) != 1:
 CLIPS = Path(ARGS[0]).expanduser().resolve()
 OUT = ROOT / "assets/media"
 FORCE = "--force" in sys.argv
+TEASER = next((Path(a.split("=", 1)[1]).expanduser().resolve() for a in sys.argv if a.startswith("--teaser=")), None)
 
 # Output width and quality for each section (crf: lower is better quality, larger file).
 SECTIONS = {
@@ -43,8 +47,12 @@ def duration(path):
     return float(out)
 
 
+def fresh(src, dst):
+    return dst.exists() and not FORCE and dst.stat().st_mtime >= src.stat().st_mtime
+
+
 def encode(src, dst, width, crf):
-    if dst.exists() and not FORCE:
+    if fresh(src, dst):
         return
     dst.parent.mkdir(parents=True, exist_ok=True)
     run([
@@ -56,7 +64,7 @@ def encode(src, dst, width, crf):
 
 
 def still(src, dst, width, at):
-    if dst.exists() and not FORCE:
+    if fresh(src, dst):
         return
     dst.parent.mkdir(parents=True, exist_ok=True)
     args = ["ffmpeg", "-y", "-v", "error"]
@@ -97,7 +105,7 @@ def main():
         rel = Path(r["file"])
         section = rel.parts[0]
         spec = SECTIONS[section]
-        src = CLIPS / rel
+        src = TEASER if section == "1_intro" and TEASER else CLIPS / rel
         stem = OUT / rel.with_suffix("")
         entry = {
             "label": sentence_case(r["label"]),
@@ -109,6 +117,8 @@ def main():
         }
         if src.suffix == ".mp4":
             encode(src, stem.with_suffix(".mp4"), spec["width"], spec["crf"])
+            if src == TEASER:
+                encode(src, stem.with_name(stem.name + "_3840.mp4"), 3840, spec["crf"])
             # The still for each clip: late in the motion, where the part has moved.
             still(src, stem.with_suffix(".jpg"), spec["width"], duration(src) * 0.62)
             entry["src"] = str(stem.with_suffix(".mp4").relative_to(ROOT))
@@ -124,7 +134,7 @@ def main():
         print("ok", rel)
 
     # The hero still is the first frame, so the page shows the scene before the video starts.
-    still(CLIPS / "1_intro/showroom.mp4", OUT / "1_intro/showroom_first.jpg", 1920, 0)
+    still(TEASER or CLIPS / "1_intro/showroom.mp4", OUT / "1_intro/showroom_first.jpg", 1920, 0)
 
     # The narrated video is linked on YouTube from the hero, not hosted here.
 
